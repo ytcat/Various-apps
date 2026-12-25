@@ -1212,15 +1212,16 @@ function verticalBoard() {
 }
 
 function divisionBoard() {
+  /* Israeli grade-4 long division: dividend left, divisor right,
+     quotient written above the dividend, digit over digit ("on the roof"). */
   var ex = state.exercise;
   var leftLen = ex.left == null ? answerLen() : String(ex.left).length;
-  var rightLen = ex.right == null ? answerLen() : String(ex.right).length;
   var qLen = ex.category === "missing" ? String(ex.result).length : answerLen();
-  var rightCols = Math.max(rightLen, qLen);
+  var cols = Math.max(leftLen, qLen);
   var board = el("div", "dboard");
   board.dir = "ltr";
 
-  function cells(value, isAnswer, cols) {
+  function cells(value, isAnswer) {
     var wrap = el("div", "drow");
     var len = isAnswer ? answerLen() : String(value).length;
     for (var pl = cols - 1; pl >= 0; pl -= 1) {
@@ -1234,21 +1235,31 @@ function divisionBoard() {
     return wrap;
   }
 
-  var top = el("div", "drow");
-  top.appendChild(cells(ex.left, ex.left == null, leftLen));
-  top.appendChild(el("div", "dsep", "|"));
-  top.appendChild(cells(ex.right, ex.right == null, rightCols));
-  board.appendChild(top);
+  var roof = el("div", "drow");
+  roof.appendChild(cells(ex.result, ex.category !== "missing"));
+  board.appendChild(roof);
 
   var line = el("div", "dline");
-  line.style.width = (rightCols * 48) + "px";
+  line.style.width = (cols * 48) + "px";
+  line.style.margin = ".5rem auto .5rem 0";
   board.appendChild(line);
 
   var bottom = el("div", "drow");
-  var spacer = el("div");
-  spacer.style.width = (leftLen * 48 + 28) + "px";
-  bottom.appendChild(spacer);
-  bottom.appendChild(cells(ex.result, ex.category !== "missing", rightCols));
+  bottom.appendChild(cells(ex.left, ex.left == null));
+  bottom.appendChild(el("div", "dsep", "|"));
+  if (ex.right == null) {
+    for (var pl2 = answerLen() - 1; pl2 >= 0; pl2 -= 1) {
+      var col2 = el("div", "vcol");
+      col2.appendChild(answerCell(pl2));
+      bottom.appendChild(col2);
+    }
+  } else {
+    String(ex.right).split("").forEach(function (ch) {
+      var col3 = el("div", "vcol");
+      col3.appendChild(el("div", "vdigit", ch));
+      bottom.appendChild(col3);
+    });
+  }
   board.appendChild(bottom);
   return board;
 }
