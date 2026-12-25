@@ -1393,7 +1393,8 @@ function workspace(cols, colWidth) {
     line.style.width = (cols * colWidth) + "px";
     var lastFilled = -1;
       for (var lr = state.scratch.length - 1; lr >= 0; lr -= 1) { if (state.scratch[lr].join("") !== "") { lastFilled = lr; break; } }
-      var autoSign = r === lastFilled ? "=" : (r < lastFilled ? (state.exercise.op === "÷" ? "-" : "+") : "");
+      var workOp = state.exercise.category === "missing" ? (state.exercise.op === "÷" ? "+" : "-") : (state.exercise.op === "÷" ? "-" : "+");
+      var autoSign = r === lastFilled ? "=" : (r < lastFilled ? workOp : "");
       var sign = el("button", "ws-sign", state.scratchSigns[r] && state.scratchSigns[r] !== "=" ? state.scratchSigns[r] : autoSign);
     sign.type = "button";
     sign.setAttribute("aria-label", "סימן בשורה " + (r + 1));
@@ -1420,7 +1421,7 @@ function workspace(cols, colWidth) {
           var digit = cell.value.replace(/[^0-9]/g, "").slice(-1);
           if (digit) {
             if (r > 0 && state.scratch[r - 1].join("") !== "" && (!state.scratchSigns[r - 1] || state.scratchSigns[r - 1] === "=")) {
-              state.scratchSigns[r - 1] = state.exercise.op === "÷" ? "-" : "+";
+              state.scratchSigns[r - 1] = state.exercise.category === "missing" ? (state.exercise.op === "÷" ? "+" : "-") : (state.exercise.op === "÷" ? "-" : "+");
             }
             state.selected = { kind: "scratch", row: r, col: col };
             pressDigit(digit);
