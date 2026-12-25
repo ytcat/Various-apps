@@ -192,6 +192,16 @@
   .vmul { width: 48px; text-align: center; font-size: 36px; font-weight: 800; line-height: 1; color: var(--coral); }
   .vline { border-top: 4px solid var(--text); margin: .5rem 0; }
 
+  .journey-map { font-size: 18px; letter-spacing: .15rem; margin-top: .375rem; }
+  .records { text-align: right; margin-top: 1rem; display: grid; gap: .5rem; }
+  .record { background: var(--surface-muted, rgba(127,127,200,.12)); border-radius: var(--radius); padding: .625rem .75rem; }
+  .record .head { font-weight: 800; font-size: 17px; }
+  .record .detail { font-size: 15px; margin-top: .25rem; }
+  .record details { margin-top: .375rem; font-size: 15px; }
+  .record summary { cursor: pointer; font-weight: 700; }
+  .report-btns { display: flex; gap: .5rem; margin-top: 1rem; flex-wrap: wrap; }
+  .report-btns button { flex: 1; min-height: 52px; border: 0; border-radius: var(--radius); font-size: 17px; font-weight: 800; cursor: pointer; background: #25d366; color: #08351a; }
+  .report-btns button.copy { background: var(--accent); color: var(--on-accent); }
   /* summary */
   .summary { padding: 1rem 0; text-align: center; }
   .summary .trophy { font-size: 60px; line-height: 1.1; }
@@ -288,7 +298,7 @@
   <div class="levelbar" aria-hidden="true"><div id="levelbar-fill" style="width:0%"></div></div>
   <div class="scene" id="scene" aria-hidden="true"><div class="lane"></div><div class="pin" style="z-index:4;transform:translate(calc(-50% + 0px), 56px) scale(1)"><div><svg viewBox="0 0 24 40" aria-hidden="true"><path d="M12 2c3 0 5 2.5 5 6 0 2-1 3.5-1 5.5 0 3 4 6 4 12 0 7-3.5 12-8 12S4 32.5 4 25.5c0-6 4-9 4-12 0-2-1-3.5-1-5.5 0-3.5 2-6 5-6z" fill="#ffffff" stroke="#c9c2ee" stroke-width="1"/><path d="M7.6 12.5h8.8M7.2 16.5h9.6" stroke="#ff6b6b" stroke-width="2.6" stroke-linecap="round"/></svg></div></div><div class="pin" style="z-index:6;transform:translate(calc(-50% + -17px), 41px) scale(0.92)"><div><svg viewBox="0 0 24 40" aria-hidden="true"><path d="M12 2c3 0 5 2.5 5 6 0 2-1 3.5-1 5.5 0 3 4 6 4 12 0 7-3.5 12-8 12S4 32.5 4 25.5c0-6 4-9 4-12 0-2-1-3.5-1-5.5 0-3.5 2-6 5-6z" fill="#ffffff" stroke="#c9c2ee" stroke-width="1"/><path d="M7.6 12.5h8.8M7.2 16.5h9.6" stroke="#ff6b6b" stroke-width="2.6" stroke-linecap="round"/></svg></div></div><div class="pin" style="z-index:6;transform:translate(calc(-50% + 17px), 41px) scale(0.92)"><div><svg viewBox="0 0 24 40" aria-hidden="true"><path d="M12 2c3 0 5 2.5 5 6 0 2-1 3.5-1 5.5 0 3 4 6 4 12 0 7-3.5 12-8 12S4 32.5 4 25.5c0-6 4-9 4-12 0-2-1-3.5-1-5.5 0-3.5 2-6 5-6z" fill="#ffffff" stroke="#c9c2ee" stroke-width="1"/><path d="M7.6 12.5h8.8M7.2 16.5h9.6" stroke="#ff6b6b" stroke-width="2.6" stroke-linecap="round"/></svg></div></div><div class="pin" style="z-index:7;transform:translate(calc(-50% + -34px), 27px) scale(0.84)"><div><svg viewBox="0 0 24 40" aria-hidden="true"><path d="M12 2c3 0 5 2.5 5 6 0 2-1 3.5-1 5.5 0 3 4 6 4 12 0 7-3.5 12-8 12S4 32.5 4 25.5c0-6 4-9 4-12 0-2-1-3.5-1-5.5 0-3.5 2-6 5-6z" fill="#ffffff" stroke="#c9c2ee" stroke-width="1"/><path d="M7.6 12.5h8.8M7.2 16.5h9.6" stroke="#ff6b6b" stroke-width="2.6" stroke-linecap="round"/></svg></div></div><div class="pin" style="z-index:7;transform:translate(calc(-50% + 0px), 27px) scale(0.84)"><div><svg viewBox="0 0 24 40" aria-hidden="true"><path d="M12 2c3 0 5 2.5 5 6 0 2-1 3.5-1 5.5 0 3 4 6 4 12 0 7-3.5 12-8 12S4 32.5 4 25.5c0-6 4-9 4-12 0-2-1-3.5-1-5.5 0-3.5 2-6 5-6z" fill="#ffffff" stroke="#c9c2ee" stroke-width="1"/><path d="M7.6 12.5h8.8M7.2 16.5h9.6" stroke="#ff6b6b" stroke-width="2.6" stroke-linecap="round"/></svg></div></div><div class="pin" style="z-index:7;transform:translate(calc(-50% + 34px), 27px) scale(0.84)"><div><svg viewBox="0 0 24 40" aria-hidden="true"><path d="M12 2c3 0 5 2.5 5 6 0 2-1 3.5-1 5.5 0 3 4 6 4 12 0 7-3.5 12-8 12S4 32.5 4 25.5c0-6 4-9 4-12 0-2-1-3.5-1-5.5 0-3.5 2-6 5-6z" fill="#ffffff" stroke="#c9c2ee" stroke-width="1"/><path d="M7.6 12.5h8.8M7.2 16.5h9.6" stroke="#ff6b6b" stroke-width="2.6" stroke-linecap="round"/></svg></div></div><div class="pin" style="z-index:9;transform:translate(calc(-50% + -51px), 14px) scale(0.76)"><div><svg viewBox="0 0 24 40" aria-hidden="true"><path d="M12 2c3 0 5 2.5 5 6 0 2-1 3.5-1 5.5 0 3 4 6 4 12 0 7-3.5 12-8 12S4 32.5 4 25.5c0-6 4-9 4-12 0-2-1-3.5-1-5.5 0-3.5 2-6 5-6z" fill="#ffffff" stroke="#c9c2ee" stroke-width="1"/><path d="M7.6 12.5h8.8M7.2 16.5h9.6" stroke="#ff6b6b" stroke-width="2.6" stroke-linecap="round"/></svg></div></div><div class="pin" style="z-index:9;transform:translate(calc(-50% + -17px), 14px) scale(0.76)"><div><svg viewBox="0 0 24 40" aria-hidden="true"><path d="M12 2c3 0 5 2.5 5 6 0 2-1 3.5-1 5.5 0 3 4 6 4 12 0 7-3.5 12-8 12S4 32.5 4 25.5c0-6 4-9 4-12 0-2-1-3.5-1-5.5 0-3.5 2-6 5-6z" fill="#ffffff" stroke="#c9c2ee" stroke-width="1"/><path d="M7.6 12.5h8.8M7.2 16.5h9.6" stroke="#ff6b6b" stroke-width="2.6" stroke-linecap="round"/></svg></div></div><div class="pin" style="z-index:9;transform:translate(calc(-50% + 17px), 14px) scale(0.76)"><div><svg viewBox="0 0 24 40" aria-hidden="true"><path d="M12 2c3 0 5 2.5 5 6 0 2-1 3.5-1 5.5 0 3 4 6 4 12 0 7-3.5 12-8 12S4 32.5 4 25.5c0-6 4-9 4-12 0-2-1-3.5-1-5.5 0-3.5 2-6 5-6z" fill="#ffffff" stroke="#c9c2ee" stroke-width="1"/><path d="M7.6 12.5h8.8M7.2 16.5h9.6" stroke="#ff6b6b" stroke-width="2.6" stroke-linecap="round"/></svg></div></div><div class="pin" style="z-index:9;transform:translate(calc(-50% + 51px), 14px) scale(0.76)"><div><svg viewBox="0 0 24 40" aria-hidden="true"><path d="M12 2c3 0 5 2.5 5 6 0 2-1 3.5-1 5.5 0 3 4 6 4 12 0 7-3.5 12-8 12S4 32.5 4 25.5c0-6 4-9 4-12 0-2-1-3.5-1-5.5 0-3.5 2-6 5-6z" fill="#ffffff" stroke="#c9c2ee" stroke-width="1"/><path d="M7.6 12.5h8.8M7.2 16.5h9.6" stroke="#ff6b6b" stroke-width="2.6" stroke-linecap="round"/></svg></div></div><div class="ball" style="transform:translate(-50%, 0)"><i></i><i></i><i></i></div></div>
   <div class="cats" id="cats" role="group" aria-label="סוג תרגיל"><button type="button" aria-pressed="true">🎲 מעורב</button><button type="button" aria-pressed="false">כפל בעשרות</button><button type="button" aria-pressed="false">חילוק</button><button type="button" aria-pressed="false">המספר החסר</button><button type="button" aria-pressed="false">מאונך דו־ספרתי</button><button type="button" aria-pressed="false">מאונך תלת־ספרתי</button></div>
-  <div id="marathon-area"><div class="marathon-row" role="group" aria-label="מצב מרתון"><span class="lbl">🏁 מרתון:</span><button type="button">10 תרגילים</button><button type="button">20 תרגילים</button><button type="button">30 תרגילים</button></div></div>
+  <div id="marathon-area"><div class="marathon-row" role="group" aria-label="מצב מרתון"><span class="lbl">🗺️ מסע:</span><button type="button">10 תחנות</button><button type="button">20 תחנות</button><button type="button">30 תחנות</button></div></div>
   <section class="card" id="card"><h1>כפל במאונך עם שארי — לאט ובטוח</h1><div class="vboard" dir="ltr" style="width:240px"><div class="vrow carry-row"><div class="vcol"></div><div class="vcol"></div><div class="vcol"><button type="button" class="carry-cell"></button></div><div class="vcol"><button type="button" class="carry-cell"></button></div><div class="vcol"></div></div><div class="vrow"><div class="vdigit"></div><div class="vdigit"></div><div class="vdigit">7</div><div class="vdigit">1</div><div class="vdigit">0</div></div><div class="vrow"><div class="vmul">×</div><div class="vdigit"></div><div class="vdigit"></div><div class="vdigit"></div><div class="vdigit">3</div></div><div class="vline"></div><div class="vrow"><div class="vcol"></div><div class="vcol"><button type="button" class="cell"><span></span></button></div><div class="vcol"><button type="button" class="cell"><span></span></button></div><div class="vcol"><button type="button" class="cell"><span></span></button></div><div class="vcol"><button type="button" class="cell sel"><span></span></button></div></div></div><p class="carry-note">המשבצות הקטנות למעלה הן לשארי (הנשיאה) 👆</p><p class="message" role="status">התחילי מהיחידות (מימין) ועבדי שמאלה 🎳</p></section>
   <div class="keypad" id="keypad" role="group" aria-label="מקלדת מספרים"><button type="button" aria-label="ספרה 1">1</button><button type="button" aria-label="ספרה 2">2</button><button type="button" aria-label="ספרה 3">3</button><button type="button" aria-label="ספרה 4">4</button><button type="button" aria-label="ספרה 5">5</button><button type="button" aria-label="ספרה 6">6</button><button type="button" aria-label="ספרה 7">7</button><button type="button" aria-label="ספרה 8">8</button><button type="button" aria-label="ספרה 9">9</button><button type="button" aria-label="ספרה 0">0</button></div>
   <div class="actions" id="actions"><button type="button" class="btn-check">בדיקה ✓</button><button type="button" class="btn-hint">💡 רמז</button><button type="button" class="btn-del">⌫ מחיקה</button></div>
@@ -769,6 +779,7 @@ var state = {
   selected: { kind: "ans", place: 0 },
   wrongPlaces: [],
   mistakes: 0,
+  attempts: [],
   hintsShown: 0,
   phase: "playing", // playing | rolling | done | summary
   marathon: null,
@@ -799,6 +810,7 @@ function startExercise(nextMode) {
   state.selected = { kind: "ans", place: vert ? 0 : String(ex.answer).length - 1 };
   state.wrongPlaces = [];
   state.mistakes = 0;
+  state.attempts = [];
   state.hintsShown = 0;
   state.phase = "playing";
   state.ball = "idle";
@@ -814,7 +826,7 @@ function startExercise(nextMode) {
 
 function startMarathon(total) {
   state.mode = "mixed";
-  state.marathon = { total: total, done: 0, stars: 0, strikes: 0 };
+  state.marathon = { total: total, done: 0, stars: 0, strikes: 0, records: [] };
   startExercise("mixed");
 }
 function exitMarathon() {
@@ -875,6 +887,38 @@ function shakeCard() {
   card.classList.add("anim-shake");
 }
 
+function exerciseText(ex) {
+  var left = ex.left == null ? "□" : fmt(ex.left);
+  var right = ex.right == null ? "□" : fmt(ex.right);
+  return left + " " + ex.op + " " + right + " = " + fmt(ex.result);
+}
+function herAnswer() {
+  var out = "";
+  for (var i = answerLen() - 1; i >= 0; i -= 1) out += state.cells[i] || "□";
+  return out;
+}
+function recordResult(correct, stars) {
+  if (!state.marathon) return;
+  state.marathon.records.push({
+    title: TITLES[state.exercise.category],
+    text: exerciseText(state.exercise),
+    answer: fmt(state.exercise.answer),
+    attempts: state.attempts.slice(),
+    correct: correct,
+    stars: stars,
+    hints: state.exercise.hints.slice()
+  });
+}
+function reportText() {
+  var m = state.marathon;
+  if (!m) return "";
+  var ok = m.records.filter(function (r) { return r.correct; }).length;
+  var lines = ["🎳 דו\"ח מסע הבאולינג", "צדקה " + ok + " מתוך " + m.total + " · ⭐ " + m.stars + "/" + (m.total * 3) + " · 🎳 " + m.strikes + " סטרייקים", ""];
+  m.records.forEach(function (r, i) {
+    lines.push((i + 1) + ". " + (r.correct ? "✅" : "❌") + " " + r.text + " | התשובה: " + r.answer + " | ניסיונות שלה: " + r.attempts.join(", "));
+  });
+  return lines.join("\n");
+}
 function check() {
   if (state.phase !== "playing") return;
   var ex = state.exercise;
@@ -890,7 +934,29 @@ function check() {
     if (state.cells[p] !== expected) wrong.push(p);
   }
   if (wrong.length > 0) {
+    state.attempts.push(herAnswer());
     state.mistakes += 1;
+    if (state.marathon && state.mistakes >= 2) {
+      /* journey: two tries only, then learn the right way and move on */
+      recordResult(false, 0);
+      state.marathon.done = Math.min(state.marathon.done + 1, state.marathon.total);
+      state.streak = 0;
+      state.earnedStars = 0;
+      for (var q = 0; q < answerLen(); q += 1) {
+        state.cells[q] = String(Math.floor(ex.answer / Math.pow(10, q)) % 10);
+      }
+      state.wrongPlaces = [];
+      state.hintsShown = ex.hints.length;
+      state.phase = "done";
+      state.ball = "gutter";
+      state.pinsFallen = 0;
+      state.message = "לא נורא! התשובה הנכונה היא " + fmt(ex.answer) + ". קראי למטה איך פותרים, ובתחנה הבאה תצליחי 💪";
+      playTones([[196, 0], [165, 0.18]]);
+      renderAll();
+      renderScene(false);
+      return;
+    }
+    if (state.marathon && state.hintsShown < 1) state.hintsShown = 1;
     state.wrongPlaces = wrong;
     state.ball = "gutter";
     state.wobble = true;
@@ -913,8 +979,10 @@ function check() {
   }
 
   /* correct! */
+  state.attempts.push(herAnswer());
   var stars = state.mistakes === 0 && state.hintsShown === 0 ? 3
-    : state.mistakes <= 1 && state.hintsShown <= 1 ? 2 : 1;
+    : state.mistakes === 0 ? 2 : 1;
+  recordResult(true, stars);
   var strike = state.mistakes === 0;
   var mistakesAtSolve = state.mistakes;
   state.earnedStars = stars;
@@ -1014,9 +1082,9 @@ function renderMarathon() {
     var m = state.marathon;
     var box = el("div", "marathon-box");
     var top = el("div", "top");
-    top.appendChild(el("span", "count", "🏁 מרתון: " + m.done + "/" + m.total));
+    top.appendChild(el("span", "count", "🗺️ מסע: תחנה " + Math.min(m.done + 1, m.total) + " מתוך " + m.total));
     top.appendChild(el("span", "sub", "⭐ " + m.stars + " · 🔥 " + m.strikes));
-    var exit = el("button", "exit", "יציאה מהמרתון");
+    var exit = el("button", "exit", "יציאה מהמסע");
     exit.type = "button";
     exit.addEventListener("click", exitMarathon);
     top.appendChild(exit);
@@ -1025,17 +1093,25 @@ function renderMarathon() {
     var fill = el("div");
     fill.style.width = ((m.done / m.total) * 100) + "%";
     bar.appendChild(fill);
+    var hearts = state.phase === "playing" ? (state.mistakes === 0 ? "❤️❤️ שני ניסיונות" : "❤️🖤 ניסיון אחרון!") : "";
+    if (hearts) top.appendChild(el("span", "sub", hearts));
     box.append(top, bar);
+    var map = el("div", "journey-map");
+    for (var i = 0; i < m.total; i += 1) {
+      map.appendChild(document.createTextNode(
+        i < m.records.length ? (m.records[i].correct ? "✅" : "❌") : i === m.done ? "🎳" : "⚪"));
+    }
+    box.appendChild(map);
     area.appendChild(box);
   } else {
     var row = el("div", "marathon-row");
     row.setAttribute("role", "group");
-    row.setAttribute("aria-label", "מצב מרתון");
-    row.appendChild(el("span", "lbl", "🏁 מרתון:"));
+    row.setAttribute("aria-label", "מצב מסע");
+    row.appendChild(el("span", "lbl", "🗺️ מסע:"));
     [10, 20, 30].forEach(function (total) {
-      var btn = el("button", "", total + " תרגילים");
+      var btn = el("button", "", total + " תחנות");
       btn.type = "button";
-      btn.setAttribute("aria-label", "מרתון של " + total + " תרגילים ברצף");
+      btn.setAttribute("aria-label", "מסע של " + total + " תחנות");
       btn.addEventListener("click", function () { startMarathon(total); });
       row.appendChild(btn);
     });
@@ -1161,13 +1237,44 @@ function renderCard() {
     var trophy = el("div", "trophy", "🏆");
     trophy.setAttribute("aria-hidden", "true");
     sum.appendChild(trophy);
-    sum.appendChild(el("h1", "", "סיימת מרתון של " + m.total + " תרגילים!"));
+    sum.appendChild(el("h1", "", "סיימת את המסע! " + m.total + " תחנות 🗺️"));
     sum.appendChild(el("p", "", "⭐ " + m.stars + " כוכבים מתוך " + (m.total * 3)));
     sum.appendChild(el("p", "", "🎳 " + m.strikes + " סטרייקים מתוך " + m.total));
     sum.appendChild(el("p", "enc",
       m.strikes === m.total ? "מושלם! אף טעות אחת! 🌟" :
       m.strikes >= m.total / 2 ? "עבודה מעולה! את מוכנה למבדקון 💪" :
-      "כל הכבוד על ההתמדה! עוד מרתון אחד ותהיי אלופה 🌈"));
+      "כל הכבוד על ההתמדה! עוד מסע אחד ותהיי אלופה 🌈"));
+    var okCount = m.records.filter(function (r) { return r.correct; }).length;
+    sum.appendChild(el("p", "", "✅ צדקת ב־" + okCount + " מתוך " + m.total));
+    var list = el("div", "records");
+    m.records.forEach(function (r, i) {
+      var rec = el("div", "record");
+      rec.appendChild(el("div", "head", (r.correct ? "✅" : "❌") + " תחנה " + (i + 1) + ": " + r.text));
+      rec.appendChild(el("div", "detail",
+        "התשובה הנכונה: " + r.answer + " · הניסיונות שלך: " + r.attempts.join(", ") + " · " + "⭐".repeat(r.stars)));
+      var det = el("details");
+      det.appendChild(el("summary", "", "איך פותרים? 👇"));
+      r.hints.forEach(function (h) { det.appendChild(el("p", "detail", "💡 " + h)); });
+      rec.appendChild(det);
+      list.appendChild(rec);
+    });
+    sum.appendChild(list);
+    var btns = el("div", "report-btns");
+    var wa = el("button", "", "📲 שלחי דו\"ח לאבא בוואטסאפ");
+    wa.type = "button";
+    wa.addEventListener("click", function () {
+      window.open("https://wa.me/?text=" + encodeURIComponent(reportText()), "_blank");
+    });
+    var cp = el("button", "copy", "📋 העתקת הדו\"ח");
+    cp.type = "button";
+    cp.addEventListener("click", function () {
+      var done = function () { cp.textContent = "הועתק ✅"; };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(reportText()).then(done, done);
+      } else { done(); }
+    });
+    btns.append(wa, cp);
+    sum.appendChild(btns);
     card.appendChild(sum);
     return;
   }
@@ -1219,12 +1326,12 @@ function renderActions() {
   actions.innerHTML = "";
   var main;
   if (state.phase === "summary" && state.marathon) {
-    main = el("button", "btn-next anim-bounce-soft", "עוד מרתון 🏁");
+    main = el("button", "btn-next anim-bounce-soft", "עוד מסע 🗺️");
     main.addEventListener("click", function () { startMarathon(state.marathon.total); });
   } else if (state.phase === "done") {
     main = el("button", "btn-next anim-bounce-soft",
       state.marathon && state.marathon.done >= state.marathon.total
-        ? "לסיכום המרתון 🏆" : "התרגיל הבא 🎳");
+        ? "לסיכום המסע 🏆" : "התרגיל הבא 🎳");
     main.addEventListener("click", nextAfterDone);
   } else {
     main = el("button", "btn-check", "בדיקה ✓");
