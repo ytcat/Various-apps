@@ -199,13 +199,13 @@
   .dsep { width: 6px; align-self: stretch; margin: -13px .625rem 0; background: var(--text); border-radius: 3px; }
   .dline { border-top: 5px solid var(--text); border-radius: 3px; }
   .workspace { margin: .75rem auto 0; width: fit-content; max-width: 100%; background: var(--surface); border-radius: var(--radius); padding: .75rem; box-shadow: 0 2px 10px rgba(43,42,107,.15); }
-  .workspace h2 { font-size: 16px; margin: 0 0 .5rem; text-align: center; }
+  .workspace h2 { font-size: 16px; margin: 0 0 .5rem; text-align: center; white-space: nowrap; }
   .dboard .workspace.aligned { margin-left: 0; }
   .dboard .ws-row, .dboard .ws-line { margin-left: 0; margin-right: 0; }
   .workspace.aligned { background: transparent; box-shadow: none; padding: .5rem 0 0; }
-  .ws-row { direction: ltr; display: flex; align-items: center; position: relative; margin: 0 auto; }
+  .ws-row { direction: ltr; display: flex; align-items: center; position: relative; margin: 0; }
   .ws-row .ws-sign { position: absolute; left: -34px; width: 32px; }
-  .ws-line { margin: 3px auto; }
+  .ws-line { margin: 3px 0; }
   .ws-cell { width: 38px; height: 42px; text-align: center; border: 2px dashed var(--border); border-radius: .5rem; background: transparent; color: var(--text); font-size: 22px; font-weight: 800; cursor: pointer; padding: 0; }
   .ws-cell.sel { border: 3px solid #f5b301; background: rgba(245,179,1,.15); }
   .ws-sign { width: 32px; height: 42px; border: 0; background: transparent; color: var(--coral); font-size: 24px; font-weight: 800; cursor: pointer; padding: 0; }
@@ -1320,6 +1320,7 @@ function horizontalBoard() {
 function workspace(cols, colWidth) {
   /* Working rows aligned in the same columns as the exercise digits. */
   var wrap = el("div", "workspace aligned");
+  wrap.style.width = (cols * colWidth) + "px";
   wrap.appendChild(el("h2", "", "✏️ כתבי כאן את הדרך, מתחת למספרים"));
   state.scratch.forEach(function (row, r) {
     var line = el("div", "ws-row");
