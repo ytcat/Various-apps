@@ -819,7 +819,7 @@ var state = {
   recentCategories: [firstExercise.category]
 };
 function level() { return Math.floor(state.solved / 10) + 1; }
-function isVertical() { return state.exercise.category === "vert2" || state.exercise.category === "vert3"; }
+function isVertical() { return ["vert2","vert3","mulRound"].indexOf(state.exercise.category) >= 0; }
 function answerLen() { return String(state.exercise.answer).length; }
 
 function startExercise(nextMode) {
@@ -944,9 +944,9 @@ function reportText() {
   var m = state.marathon;
   if (!m) return "";
   var ok = m.records.filter(function (r) { return r.correct; }).length;
-  var lines = ["🎳 דו\"ח מסע הבאולינג", "צדקה " + ok + " מתוך " + m.total + " · ⭐ " + m.stars + "/" + (m.total * 3) + " · 🎳 " + m.strikes + " סטרייקים", ""];
+  var lines = ["דו\"ח מסע הבאולינג", "צדקה " + ok + " מתוך " + m.total + " | כוכבים " + m.stars + "/" + (m.total * 3) + " | סטרייקים " + m.strikes, ""];
   m.records.forEach(function (r, i) {
-    lines.push((i + 1) + ". " + (r.correct ? "✅" : "❌") + " " + r.text + " | התשובה: " + r.answer + " | ניסיונות שלה: " + r.attempts.join(", "));
+    lines.push((i + 1) + ". " + (r.correct ? "[נכון]" : "[טעות]") + " " + r.text + " | התשובה: " + r.answer + " | ניסיונות שלה: " + r.attempts.join(", "));
   });
   return lines.join("\n");
 }
@@ -1400,7 +1400,7 @@ function renderCard() {
     var list = el("div", "records");
     m.records.forEach(function (r, i) {
       var rec = el("div", "record");
-      rec.appendChild(el("div", "head", (r.correct ? "✅" : "❌") + " תחנה " + (i + 1) + ": " + r.text));
+      rec.appendChild(el("div", "head", (r.correct ? "[נכון]" : "[טעות]") + " תחנה " + (i + 1) + ": " + r.text));
       rec.appendChild(el("div", "detail",
         "התשובה הנכונה: " + r.answer + " · הניסיונות שלך: " + r.attempts.join(", ") + " · " + "⭐".repeat(r.stars)));
       var det = el("details");
