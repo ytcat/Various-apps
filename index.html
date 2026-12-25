@@ -196,10 +196,12 @@
   .dboard .vcol { width: 40px; }
   .dboard .vdigit { width: 40px; font-size: 34px; }
   .dboard .cell { width: 36px; height: 48px; }
-  .dsep { width: 6px; align-self: stretch; margin: -13px .625rem 0; background: var(--coral); border-radius: 3px; }
+  .dsep { width: 6px; align-self: stretch; margin: -13px .625rem 0; background: var(--text); border-radius: 3px; }
   .dline { border-top: 5px solid var(--text); border-radius: 3px; }
   .workspace { margin: .75rem auto 0; width: fit-content; max-width: 100%; background: var(--surface); border-radius: var(--radius); padding: .75rem; box-shadow: 0 2px 10px rgba(43,42,107,.15); }
   .workspace h2 { font-size: 16px; margin: 0 0 .5rem; text-align: center; }
+  .dboard .workspace.aligned { margin-left: 0; }
+  .dboard .ws-row, .dboard .ws-line { margin-left: 0; margin-right: 0; }
   .workspace.aligned { background: transparent; box-shadow: none; padding: .5rem 0 0; }
   .ws-row { direction: ltr; display: flex; align-items: center; position: relative; margin: 0 auto; }
   .ws-row .ws-sign { position: absolute; left: -34px; width: 32px; }
@@ -450,7 +452,7 @@ function genDivRound(level) {
   for (var tries = 0; tries < 100; tries += 1) {
     var pair = pick(makeVariants());
     var dividendTry = pair[0] * pair[1];
-    if (dividendTry <= 99999 && stripZeros(dividendTry) % stripZeros(pair[0]) === 0) {
+    if (dividendTry <= 24000 && pair[0] <= 3000 && pair[1] <= 4000 && stripZeros(dividendTry) % stripZeros(pair[0]) === 0) {
       divisor = pair[0]; quotient = pair[1];
       break;
     }
@@ -504,7 +506,7 @@ function genMissing(level) {
       answerS = pick([d(), d() * 10, d() * 10, d() * 100, ri(12, 49) * 10]);
       quotientS = pick([d(), d() * 10, d() * 100, two()]);
       var dividendTry = answerS * quotientS;
-      if (dividendTry <= 99999 && stripZeros(dividendTry) % stripZeros(quotientS) === 0) break;
+      if (dividendTry <= 24000 && pair[0] <= 3000 && pair[1] <= 4000 && stripZeros(dividendTry) % stripZeros(quotientS) === 0) break;
     }
     var dividend = answerS * quotientS;
     da = stripZeros(dividend); db = stripZeros(quotientS);
