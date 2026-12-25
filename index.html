@@ -119,7 +119,7 @@
 
   /* marathon */
   .marathon-row { display: flex; align-items: center; gap: .375rem; margin-top: .5rem; }
-  .marathon-row .lbl { font-size: 15px; font-weight: 800; white-space: nowrap; }
+  .marathon-row .lbl { font-size: 15px; font-weight: 800; }
   .marathon-row button {
     flex: 1; border-radius: 999px; background: var(--sun); color: #5b4300;
     padding: .5rem .5rem; font-size: 15px; font-weight: 800;
@@ -128,8 +128,8 @@
   .marathon-row button:active { transform: scale(.95); }
   .marathon-box { margin-top: .5rem; background: var(--surface); border-radius: var(--radius); padding: .5rem .75rem; box-shadow: 0 1px 2px rgba(43,42,107,.12); }
   .marathon-box .top { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
-  .marathon-box .count { font-size: 15px; font-weight: 800; white-space: nowrap; }
-  .marathon-box .sub { font-size: 15px; font-weight: 700; color: var(--dim); white-space: nowrap; }
+  .marathon-box .count { font-size: 15px; font-weight: 800; }
+  .marathon-box .sub { font-size: 15px; font-weight: 700; color: var(--dim); }
   .marathon-box .exit {
     margin-inline-start: auto; border-radius: 999px; background: var(--bg);
     padding: .25rem .75rem; font-size: 14px; font-weight: 700; color: var(--dim); min-height: 2.25rem;
@@ -199,7 +199,7 @@
   .dsep { width: 6px; align-self: stretch; margin: -13px .625rem 0; background: var(--text); border-radius: 3px; }
   .dline { border-top: 5px solid var(--text); border-radius: 3px; }
   .workspace { margin: .75rem auto 0; width: fit-content; max-width: 100%; background: var(--surface); border-radius: var(--radius); padding: .75rem; box-shadow: 0 2px 10px rgba(43,42,107,.15); }
-  .workspace h2 { font-size: 16px; margin: 0 0 .5rem; text-align: center; white-space: nowrap; }
+  .workspace h2 { font-size: 16px; margin: 0 0 .5rem; text-align: center; }
   .dboard .workspace.aligned { margin-left: 0; }
   .vboard .workspace.aligned { margin-left: 48px; margin-right: 0; }
   .dboard .ws-row, .dboard .ws-line { margin-left: 0; margin-right: 0; }
@@ -1354,7 +1354,7 @@ function workspace(cols, colWidth) {
   /* Working rows aligned in the same columns as the exercise digits. */
   var wrap = el("div", "workspace aligned");
   wrap.style.width = (cols * colWidth) + "px";
-  wrap.appendChild(el("h2", "", "✏️ כתבי כאן את הדרך, מתחת למספרים"));
+  wrap.appendChild(el("h2", "", "✏️ הדרך שלך"));
   state.scratch.forEach(function (row, r) {
     var line = el("div", "ws-row");
     line.style.width = (cols * colWidth) + "px";
