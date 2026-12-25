@@ -1,0 +1,1354 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>משחק באולינג כפל וחילוק</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #efeaff;
+    --surface: #fffdf5;
+    --text: #2b2a6b;
+    --dim: #6b6a8f;
+    --border: #d9d2f5;
+    --accent: #2b2a6b;
+    --on-accent: #ffffff;
+    --sun: #ffc93c;
+    --coral: #ff6b6b;
+    --teal: #12b5a5;
+    --lane: #f2c078;
+    --lane-dark: #dfa355;
+    --radius: 18px;
+    --cell-bg: rgba(255,255,255,.85);
+    --cell-wrong-bg: #fee2e2;
+    --cell-done-bg: #ecfdf5;
+    --cell-sel-bg: #fffbeb;
+    --hint-bg: #fef3c7;
+    --hint-text: #78350f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #191736;
+      --surface: #26234d;
+      --text: #f4f2ff;
+      --dim: #b3b0d8;
+      --border: #3d3a73;
+      --accent: #ffc93c;
+      --on-accent: #2b2a6b;
+      --lane: #b07f3e;
+      --lane-dark: #96692c;
+      --cell-bg: rgba(255,255,255,.08);
+      --cell-wrong-bg: rgba(255,107,107,.22);
+      --cell-done-bg: rgba(18,181,165,.22);
+      --cell-sel-bg: rgba(255,201,60,.18);
+      --hint-bg: rgba(255,201,60,.16);
+      --hint-text: #ffe9a8;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { touch-action: manipulation; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Rubik", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  button {
+    font-family: inherit;
+    border: 0;
+    cursor: pointer;
+    color: inherit;
+    background: none;
+    min-height: 2rem;
+  }
+  button:disabled { cursor: default; }
+  main { max-width: 28rem; margin: 0 auto; padding: .5rem .75rem 1rem; }
+
+  /* stats bar */
+  .stats { display: flex; align-items: center; gap: .5rem; padding: .5rem 0; flex-wrap: wrap; }
+  .pill {
+    background: var(--surface); border-radius: 999px; padding: .25rem .75rem;
+    font-size: 1rem; font-weight: 800; box-shadow: 0 1px 2px rgba(43,42,107,.15);
+    white-space: nowrap;
+  }
+  .pill.level { background: var(--accent); color: var(--on-accent); }
+  .pill.mute { margin-inline-start: auto; font-size: 1rem; }
+  .levelbar { height: .625rem; border-radius: 999px; background: var(--border); overflow: hidden; margin-bottom: .5rem; }
+  .levelbar > div { height: 100%; border-radius: 999px; background: var(--sun); transition: width .5s ease; }
+
+  /* bowling scene */
+  .scene {
+    position: relative; height: 148px; overflow: hidden; border-radius: var(--radius);
+    background: linear-gradient(to bottom, #2b2a6b 0%, #3d3a8f 55%, #2b2a6b 100%);
+  }
+  .lane {
+    position: absolute; bottom: 0; left: 50%; height: 100%; width: 260px;
+    transform: translateX(-50%);
+    clip-path: polygon(31% 0, 69% 0, 100% 100%, 0 100%);
+    background: repeating-linear-gradient(to right, var(--lane) 0 18px, var(--lane-dark) 18px 20px);
+  }
+  .pin { position: absolute; left: 50%; top: 0; width: 24px; height: 40px; transform-origin: 50% 92%; transition: transform .55s ease; }
+  .pin svg { width: 100%; height: 100%; display: block; }
+  .ball {
+    position: absolute; bottom: 6px; left: 50%; width: 48px; height: 48px; border-radius: 50%;
+    box-shadow: 0 10px 15px rgba(0,0,0,.35); z-index: 20;
+    background: radial-gradient(circle at 32% 28%, #b7aefc, #5b4bc4 55%, #342a7d);
+    transition: transform .75s cubic-bezier(.3,.7,.4,1);
+  }
+  .ball i { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: #241d57; }
+  .ball i:nth-child(1) { left: 15px; top: 11px; }
+  .ball i:nth-child(2) { left: 25px; top: 9px; }
+  .ball i:nth-child(3) { left: 20px; top: 19px; }
+  .confetti-piece {
+    position: absolute; top: 0; width: 8px; height: 13px; border-radius: 2px;
+    pointer-events: none; z-index: 30; animation: confetti-fall 1.5s ease-in forwards;
+  }
+
+  /* category picker */
+  .cats { display: grid; grid-template-columns: repeat(3, 1fr); gap: .375rem; margin-top: .75rem; }
+  .cats button {
+    border-radius: 999px; padding: .5rem .5rem; font-size: 13px; font-weight: 700; line-height: 1.25;
+    background: var(--surface); color: var(--dim); box-shadow: 0 1px 2px rgba(43,42,107,.12);
+    min-height: 2.5rem;
+  }
+  .cats button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); box-shadow: 0 2px 6px rgba(43,42,107,.3); }
+
+  /* marathon */
+  .marathon-row { display: flex; align-items: center; gap: .375rem; margin-top: .5rem; }
+  .marathon-row .lbl { font-size: 15px; font-weight: 800; white-space: nowrap; }
+  .marathon-row button {
+    flex: 1; border-radius: 999px; background: var(--sun); color: #5b4300;
+    padding: .5rem .5rem; font-size: 15px; font-weight: 800;
+    box-shadow: 0 1px 2px rgba(43,42,107,.15); min-height: 2.5rem;
+  }
+  .marathon-row button:active { transform: scale(.95); }
+  .marathon-box { margin-top: .5rem; background: var(--surface); border-radius: var(--radius); padding: .5rem .75rem; box-shadow: 0 1px 2px rgba(43,42,107,.12); }
+  .marathon-box .top { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+  .marathon-box .count { font-size: 15px; font-weight: 800; white-space: nowrap; }
+  .marathon-box .sub { font-size: 15px; font-weight: 700; color: var(--dim); white-space: nowrap; }
+  .marathon-box .exit {
+    margin-inline-start: auto; border-radius: 999px; background: var(--bg);
+    padding: .25rem .75rem; font-size: 14px; font-weight: 700; color: var(--dim); min-height: 2.25rem;
+  }
+  .marathon-bar { margin-top: .375rem; height: .625rem; border-radius: 999px; background: var(--border); overflow: hidden; }
+  .marathon-bar > div { height: 100%; border-radius: 999px; background: var(--teal); transition: width .5s ease; }
+
+  /* exercise card */
+  .card {
+    margin-top: .75rem; border: 2px solid var(--border); border-radius: var(--radius);
+    padding: .75rem; box-shadow: 0 1px 2px rgba(43,42,107,.12);
+    background-color: var(--surface);
+    background-image:
+      linear-gradient(to left, color-mix(in srgb, var(--border) 55%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--border) 55%, transparent) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+  .card h1 { margin: 0; text-align: center; font-size: 1rem; font-weight: 800; }
+  .carry-note { margin: .5rem 0 0; text-align: center; font-size: 13px; font-weight: 500; color: var(--dim); }
+  .message { margin: .5rem 0 0; min-height: 28px; text-align: center; font-size: 17px; font-weight: 700; line-height: 1.4; }
+  .hints { margin-top: .25rem; border-radius: .75rem; background: var(--hint-bg); color: var(--hint-text); padding: .5rem .75rem; font-size: 15px; font-weight: 500; }
+  .hints p { margin: 0; padding: .125rem 0; }
+  .earned { margin-top: .25rem; text-align: center; font-size: 30px; line-height: 1.2; }
+  .earned .dim-stars { opacity: .25; }
+
+  /* digit cells */
+  .boxes { display: inline-flex; gap: .375rem; vertical-align: middle; }
+  .cell {
+    width: 44px; height: 56px; border-radius: .75rem; border: 3px solid var(--border);
+    background: var(--cell-bg); color: var(--text);
+    font-size: 30px; font-weight: 800; padding: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: transform .15s ease, border-color .15s ease, background .15s ease;
+  }
+  .cell.sel { transform: scale(1.1); border-color: var(--sun); background: var(--cell-sel-bg); box-shadow: 0 0 0 3px var(--sun); }
+  .cell.wrong { border-color: var(--coral); background: var(--cell-wrong-bg); color: var(--coral); }
+  .cell.done { border-color: var(--teal); background: var(--cell-done-bg); color: var(--teal); }
+  .cell span { display: inline-block; }
+  .carry-cell {
+    width: 32px; height: 32px; border-radius: .5rem; border: 2px dashed var(--dim);
+    background: var(--cell-bg); color: var(--dim);
+    font-size: 18px; font-weight: 700; padding: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: transform .15s ease, border-color .15s ease, background .15s ease;
+  }
+  .carry-cell.sel { transform: scale(1.1); border-style: solid; border-color: var(--sun); background: var(--cell-sel-bg); color: var(--text); box-shadow: 0 0 0 2px var(--sun); }
+
+  /* horizontal board */
+  .hboard { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: .75rem; row-gap: .75rem; padding: 1rem 0; }
+  .hboard .num { font-size: 40px; font-weight: 800; line-height: 1; }
+  .hboard .op { font-size: 36px; font-weight: 800; color: var(--coral); }
+  .hboard .eq { font-size: 36px; font-weight: 800; color: var(--dim); }
+
+  /* vertical board */
+  .vboard { margin: 0 auto; width: fit-content; }
+  .vrow { display: flex; align-items: center; }
+  .vrow.carry-row { align-items: flex-end; height: 38px; }
+  .vcol { width: 48px; display: flex; justify-content: center; }
+  .vdigit { width: 48px; text-align: center; font-size: 44px; font-weight: 800; line-height: 1; }
+  .vmul { width: 48px; text-align: center; font-size: 36px; font-weight: 800; line-height: 1; color: var(--coral); }
+  .vline { border-top: 4px solid var(--text); margin: .5rem 0; }
+
+  /* summary */
+  .summary { padding: 1rem 0; text-align: center; }
+  .summary .trophy { font-size: 60px; line-height: 1.1; }
+  .summary h1 { font-size: 24px; margin-top: .5rem; }
+  .summary p { margin: .25rem 0 0; font-size: 20px; font-weight: 700; }
+  .summary p.enc { margin-top: .75rem; font-size: 17px; }
+
+  /* keypad + actions */
+  .keypad { direction: ltr; display: grid; grid-template-columns: repeat(5, 1fr); gap: .5rem; margin-top: .75rem; }
+  .keypad button {
+    height: 56px; border-radius: 1rem; background: var(--surface);
+    font-size: 26px; font-weight: 800; box-shadow: 0 1px 3px rgba(43,42,107,.18);
+    transition: transform .1s ease;
+  }
+  .keypad button:active { transform: scale(.9); }
+  .keypad button:disabled { opacity: .5; }
+  .actions { display: flex; gap: .5rem; margin-top: .5rem; padding-bottom: .5rem; }
+  .actions button { height: 56px; border-radius: 1rem; font-weight: 800; box-shadow: 0 1px 3px rgba(43,42,107,.2); transition: transform .1s ease; }
+  .actions button:active { transform: scale(.95); }
+  .actions button:disabled { opacity: .4; }
+  .btn-check { flex: 2; background: var(--accent); color: var(--on-accent); font-size: 20px; }
+  .btn-next { flex: 2; background: var(--teal); color: #fff; font-size: 20px; }
+  .btn-hint { flex: 1; background: var(--sun); color: #5b4300; font-size: 18px; }
+  .btn-del { flex: 1; background: var(--surface); font-size: 18px; }
+
+  .footer { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .25rem 0 1rem; flex-wrap: wrap; }
+  .footer .link { padding: .25rem .5rem; font-size: 14px; font-weight: 700; color: var(--dim); text-decoration: underline; min-height: 2.25rem; }
+  .footer .link:disabled { opacity: .4; }
+  .footer .reset { padding: .25rem .5rem; font-size: 14px; font-weight: 500; color: var(--dim); min-height: 2.25rem; }
+  .confirm { display: flex; align-items: center; gap: .5rem; font-size: 14px; font-weight: 700; flex-wrap: wrap; }
+  .confirm .yes { border-radius: 999px; background: var(--coral); color: #fff; padding: .25rem .75rem; min-height: 2.25rem; }
+  .confirm .no { border-radius: 999px; background: var(--surface); padding: .25rem .75rem; box-shadow: 0 1px 2px rgba(43,42,107,.15); min-height: 2.25rem; }
+  .download-wrap { text-align: center; padding-bottom: .5rem; }
+  .download {
+    border-radius: 999px; background: var(--surface); color: var(--dim);
+    padding: .5rem 1rem; font-size: 14px; font-weight: 700;
+    box-shadow: 0 1px 2px rgba(43,42,107,.15); min-height: 2.5rem;
+  }
+
+
+  /* shown only when JS did not run (e.g. iOS file preview) */
+  .preview-note {
+    margin: .5rem 0; border-radius: var(--radius); padding: .75rem 1rem;
+    background: var(--sun); color: #5b4300; font-size: 16px; font-weight: 700;
+    line-height: 1.55; text-align: center; box-shadow: 0 2px 6px rgba(43,42,107,.25);
+  }
+  html.js-on .preview-note { display: none; }
+  .error-note {
+    display: none; margin: .5rem 0; border-radius: var(--radius); padding: .75rem 1rem;
+    background: var(--coral); color: #fff; font-size: 16px; font-weight: 700;
+    line-height: 1.55; text-align: center;
+  }
+  .error-note.show { display: block; }
+
+  @keyframes shake-x {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-7px); }
+    40% { transform: translateX(7px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
+  }
+  .anim-shake { animation: shake-x .45s ease; }
+  @keyframes pop-in {
+    0% { transform: scale(.6); opacity: 0; }
+    60% { transform: scale(1.15); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .anim-pop { animation: pop-in .35s ease both; }
+  @keyframes digit-pop { 0% { transform: scale(1.35); } 100% { transform: scale(1); } }
+  .anim-digit { animation: digit-pop .18s ease; }
+  @keyframes confetti-fall {
+    0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(190px) rotate(640deg); opacity: 0; }
+  }
+  @keyframes pin-wobble {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-7deg); }
+    55% { transform: rotate(6deg); }
+    80% { transform: rotate(-3deg); }
+  }
+  .anim-wobble { animation: pin-wobble .6s ease; transform-origin: 50% 92%; }
+  @keyframes bounce-soft { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  .anim-bounce-soft { animation: bounce-soft 1.6s ease-in-out infinite; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .anim-shake, .anim-pop, .anim-digit, .anim-wobble, .anim-bounce-soft, .confetti-piece { animation: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="preview-note">📱 רואים את המשחק אבל הכפתורים לא מגיבים?<br>זו תצוגה מקדימה של האייפון, והיא לא מריצה משחקים.<br>לחצו על כפתור השיתוף ⬆️ ובחרו פתיחה בדפדפן (Safari או Chrome) — שם המשחק עובד מיד, בלי הרשמה ובלי חשבון.<br>אם אין אפשרות כזו, שמרו את הקובץ ב״קבצים״ ושתפו אותו משם לדפדפן.</div><div class="error-note" id="error-note" role="alert"></div>
+  <div class="stats" id="stats"><span class="pill">⭐ 0</span><span class="pill">🔥 0</span><span class="pill">🎳 0</span><span class="pill level">שלב 1</span><button type="button" class="pill mute" aria-label="השתקת צלילים">🔊</button></div>
+  <div class="levelbar" aria-hidden="true"><div id="levelbar-fill" style="width:0%"></div></div>
+  <div class="scene" id="scene" aria-hidden="true"><div class="lane"></div><div class="pin" style="z-index:4;transform:translate(calc(-50% + 0px), 56px) scale(1)"><div><svg viewBox="0 0 24 40" aria-hidden="true"><path d="M12 2c3 0 5 2.5 5 6 0 2-1 3.5-1 5.5 0 3 4 6 4 12 0 7-3.5 12-8 12S4 32.5 4 25.5c0-6 4-9 4-12 0-2-1-3.5-1-5.5 0-3.5 2-6 5-6z" fill="#ffffff" stroke="#c9c2ee" stroke-width="1"/><path d="M7.6 12.5h8.8M7.2 16.5h9.6" stroke="#ff6b6b" stroke-width="2.6" stroke-linecap="round"/></svg></div></div><div class="pin" style="z-index:6;transform:translate(calc(-50% + -17px), 41px) scale(0.92)"><div><svg viewBox="0 0 24 40" aria-hidden="true"><path d="M12 2c3 0 5 2.5 5 6 0 2-1 3.5-1 5.5 0 3 4 6 4 12 0 7-3.5 12-8 12S4 32.5 4 25.5c0-6 4-9 4-12 0-2-1-3.5-1-5.5 0-3.5 2-6 5-6z" fill="#ffffff" stroke="#c9c2ee" stroke-width="1"/><path d="M7.6 12.5h8.8M7.2 16.5h9.6" stroke="#ff6b6b" stroke-width="2.6" stroke-linecap="round"/></svg></div></div><div class="pin" style="z-index:6;transform:translate(calc(-50% + 17px), 41px) scale(0.92)"><div><svg viewBox="0 0 24 40" aria-hidden="true"><path d="M12 2c3 0 5 2.5 5 6 0 2-1 3.5-1 5.5 0 3 4 6 4 12 0 7-3.5 12-8 12S4 32.5 4 25.5c0-6 4-9 4-12 0-2-1-3.5-1-5.5 0-3.5 2-6 5-6z" fill="#ffffff" stroke="#c9c2ee" stroke-width="1"/><path d="M7.6 12.5h8.8M7.2 16.5h9.6" stroke="#ff6b6b" stroke-width="2.6" stroke-linecap="round"/></svg></div></div><div class="pin" style="z-index:7;transform:translate(calc(-50% + -34px), 27px) scale(0.84)"><div><svg viewBox="0 0 24 40" aria-hidden="true"><path d="M12 2c3 0 5 2.5 5 6 0 2-1 3.5-1 5.5 0 3 4 6 4 12 0 7-3.5 12-8 12S4 32.5 4 25.5c0-6 4-9 4-12 0-2-1-3.5-1-5.5 0-3.5 2-6 5-6z" fill="#ffffff" stroke="#c9c2ee" stroke-width="1"/><path d="M7.6 12.5h8.8M7.2 16.5h9.6" stroke="#ff6b6b" stroke-width="2.6" stroke-linecap="round"/></svg></div></div><div class="pin" style="z-index:7;transform:translate(calc(-50% + 0px), 27px) scale(0.84)"><div><svg viewBox="0 0 24 40" aria-hidden="true"><path d="M12 2c3 0 5 2.5 5 6 0 2-1 3.5-1 5.5 0 3 4 6 4 12 0 7-3.5 12-8 12S4 32.5 4 25.5c0-6 4-9 4-12 0-2-1-3.5-1-5.5 0-3.5 2-6 5-6z" fill="#ffffff" stroke="#c9c2ee" stroke-width="1"/><path d="M7.6 12.5h8.8M7.2 16.5h9.6" stroke="#ff6b6b" stroke-width="2.6" stroke-linecap="round"/></svg></div></div><div class="pin" style="z-index:7;transform:translate(calc(-50% + 34px), 27px) scale(0.84)"><div><svg viewBox="0 0 24 40" aria-hidden="true"><path d="M12 2c3 0 5 2.5 5 6 0 2-1 3.5-1 5.5 0 3 4 6 4 12 0 7-3.5 12-8 12S4 32.5 4 25.5c0-6 4-9 4-12 0-2-1-3.5-1-5.5 0-3.5 2-6 5-6z" fill="#ffffff" stroke="#c9c2ee" stroke-width="1"/><path d="M7.6 12.5h8.8M7.2 16.5h9.6" stroke="#ff6b6b" stroke-width="2.6" stroke-linecap="round"/></svg></div></div><div class="pin" style="z-index:9;transform:translate(calc(-50% + -51px), 14px) scale(0.76)"><div><svg viewBox="0 0 24 40" aria-hidden="true"><path d="M12 2c3 0 5 2.5 5 6 0 2-1 3.5-1 5.5 0 3 4 6 4 12 0 7-3.5 12-8 12S4 32.5 4 25.5c0-6 4-9 4-12 0-2-1-3.5-1-5.5 0-3.5 2-6 5-6z" fill="#ffffff" stroke="#c9c2ee" stroke-width="1"/><path d="M7.6 12.5h8.8M7.2 16.5h9.6" stroke="#ff6b6b" stroke-width="2.6" stroke-linecap="round"/></svg></div></div><div class="pin" style="z-index:9;transform:translate(calc(-50% + -17px), 14px) scale(0.76)"><div><svg viewBox="0 0 24 40" aria-hidden="true"><path d="M12 2c3 0 5 2.5 5 6 0 2-1 3.5-1 5.5 0 3 4 6 4 12 0 7-3.5 12-8 12S4 32.5 4 25.5c0-6 4-9 4-12 0-2-1-3.5-1-5.5 0-3.5 2-6 5-6z" fill="#ffffff" stroke="#c9c2ee" stroke-width="1"/><path d="M7.6 12.5h8.8M7.2 16.5h9.6" stroke="#ff6b6b" stroke-width="2.6" stroke-linecap="round"/></svg></div></div><div class="pin" style="z-index:9;transform:translate(calc(-50% + 17px), 14px) scale(0.76)"><div><svg viewBox="0 0 24 40" aria-hidden="true"><path d="M12 2c3 0 5 2.5 5 6 0 2-1 3.5-1 5.5 0 3 4 6 4 12 0 7-3.5 12-8 12S4 32.5 4 25.5c0-6 4-9 4-12 0-2-1-3.5-1-5.5 0-3.5 2-6 5-6z" fill="#ffffff" stroke="#c9c2ee" stroke-width="1"/><path d="M7.6 12.5h8.8M7.2 16.5h9.6" stroke="#ff6b6b" stroke-width="2.6" stroke-linecap="round"/></svg></div></div><div class="pin" style="z-index:9;transform:translate(calc(-50% + 51px), 14px) scale(0.76)"><div><svg viewBox="0 0 24 40" aria-hidden="true"><path d="M12 2c3 0 5 2.5 5 6 0 2-1 3.5-1 5.5 0 3 4 6 4 12 0 7-3.5 12-8 12S4 32.5 4 25.5c0-6 4-9 4-12 0-2-1-3.5-1-5.5 0-3.5 2-6 5-6z" fill="#ffffff" stroke="#c9c2ee" stroke-width="1"/><path d="M7.6 12.5h8.8M7.2 16.5h9.6" stroke="#ff6b6b" stroke-width="2.6" stroke-linecap="round"/></svg></div></div><div class="ball" style="transform:translate(-50%, 0)"><i></i><i></i><i></i></div></div>
+  <div class="cats" id="cats" role="group" aria-label="סוג תרגיל"><button type="button" aria-pressed="true">🎲 מעורב</button><button type="button" aria-pressed="false">כפל בעשרות</button><button type="button" aria-pressed="false">חילוק</button><button type="button" aria-pressed="false">המספר החסר</button><button type="button" aria-pressed="false">מאונך דו־ספרתי</button><button type="button" aria-pressed="false">מאונך תלת־ספרתי</button></div>
+  <div id="marathon-area"><div class="marathon-row" role="group" aria-label="מצב מרתון"><span class="lbl">🏁 מרתון:</span><button type="button">10 תרגילים</button><button type="button">20 תרגילים</button><button type="button">30 תרגילים</button></div></div>
+  <section class="card" id="card"><h1>כפל במאונך עם שארי — לאט ובטוח</h1><div class="vboard" dir="ltr" style="width:240px"><div class="vrow carry-row"><div class="vcol"></div><div class="vcol"></div><div class="vcol"><button type="button" class="carry-cell"></button></div><div class="vcol"><button type="button" class="carry-cell"></button></div><div class="vcol"></div></div><div class="vrow"><div class="vdigit"></div><div class="vdigit"></div><div class="vdigit">7</div><div class="vdigit">1</div><div class="vdigit">0</div></div><div class="vrow"><div class="vmul">×</div><div class="vdigit"></div><div class="vdigit"></div><div class="vdigit"></div><div class="vdigit">3</div></div><div class="vline"></div><div class="vrow"><div class="vcol"></div><div class="vcol"><button type="button" class="cell"><span></span></button></div><div class="vcol"><button type="button" class="cell"><span></span></button></div><div class="vcol"><button type="button" class="cell"><span></span></button></div><div class="vcol"><button type="button" class="cell sel"><span></span></button></div></div></div><p class="carry-note">המשבצות הקטנות למעלה הן לשארי (הנשיאה) 👆</p><p class="message" role="status">התחילי מהיחידות (מימין) ועבדי שמאלה 🎳</p></section>
+  <div class="keypad" id="keypad" role="group" aria-label="מקלדת מספרים"><button type="button" aria-label="ספרה 1">1</button><button type="button" aria-label="ספרה 2">2</button><button type="button" aria-label="ספרה 3">3</button><button type="button" aria-label="ספרה 4">4</button><button type="button" aria-label="ספרה 5">5</button><button type="button" aria-label="ספרה 6">6</button><button type="button" aria-label="ספרה 7">7</button><button type="button" aria-label="ספרה 8">8</button><button type="button" aria-label="ספרה 9">9</button><button type="button" aria-label="ספרה 0">0</button></div>
+  <div class="actions" id="actions"><button type="button" class="btn-check">בדיקה ✓</button><button type="button" class="btn-hint">💡 רמז</button><button type="button" class="btn-del">⌫ מחיקה</button></div>
+  <div class="footer" id="footer"><button type="button" class="link">תרגיל אחר 🔀</button><button type="button" class="reset">איפוס התקדמות</button></div>
+  <div class="download-wrap">
+    <button type="button" class="download" id="download">⬇️ הורדת הקובץ לשליחה בוואטסאפ</button>
+  </div>
+</main>
+<script>
+"use strict";
+/* ---------- exercise generation ---------- */
+var CATEGORIES = [
+  { id: "mixed", label: "🎲 מעורב" },
+  { id: "mulRound", label: "כפל בעשרות" },
+  { id: "divRound", label: "חילוק" },
+  { id: "missing", label: "המספר החסר" },
+  { id: "vert2", label: "מאונך דו־ספרתי" },
+  { id: "vert3", label: "מאונך תלת־ספרתי" }
+];
+var TITLES = {
+  mulRound: "כפל בעשרות, מאות ואלפים שלמים",
+  divRound: "חילוק בעשרות, מאות ואלפים שלמים",
+  missing: "מה המספר החסר?",
+  vert2: "כפל במאונך — ספרה אחרי ספרה",
+  vert3: "כפל במאונך עם שארי — לאט ובטוח"
+};
+var ALL_CATEGORIES = ["mulRound", "divRound", "missing", "vert2", "vert3"];
+
+function ri(min, max) { return min + Math.floor(Math.random() * (max - min + 1)); }
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function fmt(n) { return n.toLocaleString("en-US"); }
+function trailingZeros(n) {
+  var c = 0, x = n;
+  while (x % 10 === 0 && x > 0) { c += 1; x = Math.floor(x / 10); }
+  return c;
+}
+function stripZeros(n) { return n / Math.pow(10, trailingZeros(n)); }
+function d() { return ri(2, 9); }
+function two() {
+  var n = ri(12, 98);
+  if (n % 10 === 0) n += 1;
+  return n;
+}
+function zerosWord(z) { return z === 1 ? "אפס אחד" : z + " אפסים"; }
+
+function genMulRound(level) {
+  var variants = [
+    [d() * 10, d()],
+    [d(), d() * 10],
+    [d() * 100, d()],
+    [d(), d() * 100],
+    [d() * 10, d() * 10],
+    [d() * 100, d() * 10],
+    [d() * 10, d() * 100],
+    [d() * 1000, d()],
+    [d(), d() * 1000],
+    [two(), d() * 10],
+    [d() * 10, two()],
+    [ri(12, 49) * 10, d()],
+    [d(), ri(12, 49) * 10]
+  ];
+  if (level >= 2) {
+    variants.push(
+      [d() * 100, d() * 100],
+      [d() * 1000, d() * 10],
+      [d() * 10, d() * 1000],
+      [two(), d() * 100],
+      [d() * 100, two()],
+      [ri(12, 29) * 100, d()],
+      [ri(12, 49) * 10, d() * 10],
+      [d() * 10, ri(12, 49) * 10]
+    );
+  }
+  if (level >= 3) {
+    variants.push(
+      [d() * 1000, d() * 100],
+      [two(), d() * 1000],
+      [ri(12, 99) * 10, d() * 100],
+      [ri(12, 49) * 100, d() * 10]
+    );
+  }
+  var pair = pick(variants), left = pair[0], right = pair[1];
+  var zeros = trailingZeros(left) + trailingZeros(right);
+  var da = stripZeros(left), db = stripZeros(right);
+  return {
+    key: "mul-" + Math.min(left, right) + "-" + Math.max(left, right),
+    category: "mulRound", left: left, right: right, op: "×",
+    answer: left * right, result: left * right,
+    hints: [
+      "כפלי קודם רק את המספרים בלי האפסים.",
+      da + " × " + db + " = " + (da * db),
+      "עכשיו הוסיפי בסוף את כל האפסים משני המספרים — " + zerosWord(zeros) + "."
+    ]
+  };
+}
+
+function genDivRound(level) {
+  function makeVariants() {
+    var variants = [
+      [d(), d() * 10],
+      [d() * 10, d()],
+      [d(), d() * 100],
+      [d() * 10, d() * 10],
+      [d() * 100, d()],
+      [d(), ri(12, 49) * 10],
+      [d() * 10, two()],
+      [d() * 100, d() * 10],
+      [d() * 1000, d()],
+      [d(), d() * 1000]
+    ];
+    if (level >= 2) {
+      variants.push(
+        [d() * 10, d() * 100],
+        [d(), ri(12, 29) * 100],
+        [d() * 10, ri(12, 49) * 10],
+        [ri(12, 49) * 10, d()],
+        [d() * 1000, d() * 10],
+        [d() * 100, two()]
+      );
+    }
+    if (level >= 3) {
+      variants.push(
+        [d() * 100, d() * 100],
+        [ri(12, 29) * 100, d() * 10],
+        [d() * 10, ri(12, 29) * 100]
+      );
+    }
+    return variants;
+  }
+  var divisor = 6, quotient = 40;
+  for (var tries = 0; tries < 100; tries += 1) {
+    var pair = pick(makeVariants());
+    var dividendTry = pair[0] * pair[1];
+    if (dividendTry <= 99999 && stripZeros(dividendTry) % stripZeros(pair[0]) === 0) {
+      divisor = pair[0]; quotient = pair[1];
+      break;
+    }
+  }
+  var dividend = divisor * quotient;
+  var da = stripZeros(dividend), db = stripZeros(divisor);
+  var zerosDiff = trailingZeros(dividend) - trailingZeros(divisor);
+  return {
+    key: "div-" + dividend + "-" + divisor,
+    category: "divRound", left: dividend, right: divisor, op: "÷",
+    answer: quotient, result: quotient,
+    hints: [
+      "חלקי קודם רק את המספרים בלי האפסים.",
+      fmt(da) + " ÷ " + db + " = " + (da / db),
+      zerosDiff > 0
+        ? "עכשיו הוסיפי " + zerosWord(zerosDiff) + " לתוצאה."
+        : "האפסים משני הצדדים מצטמצמים — זו התוצאה."
+    ]
+  };
+}
+
+function genMissing(level) {
+  var shape = pick(["factor", "factor", "dividend", "divisor"]);
+  var tries, da, db, zeros, zerosDiff;
+
+  if (shape === "dividend") {
+    var divisor = 40, quotient = 7;
+    for (tries = 0; tries < 100; tries += 1) {
+      divisor = pick([d(), d() * 10, d() * 10, d() * 100, ri(12, 49) * 10]);
+      quotient = pick([d(), d() * 10, d() * 10, d() * 100, two()]);
+      if (divisor * quotient <= 99999) break;
+    }
+    var answerD = divisor * quotient;
+    da = stripZeros(quotient); db = stripZeros(divisor);
+    zeros = trailingZeros(quotient) + trailingZeros(divisor);
+    return {
+      key: "miss-divd-" + divisor + "-" + quotient,
+      category: "missing", left: null, right: divisor, op: "÷",
+      answer: answerD, result: quotient,
+      hints: [
+        "חשבי הפוך: כפלי את התוצאה במספר שמחלקים בו.",
+        fmt(quotient) + " × " + fmt(divisor) + " — כפלי קודם בלי האפסים: " + da + " × " + db + " = " + (da * db),
+        zeros > 0 ? "עכשיו הוסיפי " + zerosWord(zeros) + " בסוף." : "אין אפסים להוסיף — זו התוצאה."
+      ]
+    };
+  }
+
+  if (shape === "divisor") {
+    var answerS = 80, quotientS = 9;
+    for (tries = 0; tries < 100; tries += 1) {
+      answerS = pick([d(), d() * 10, d() * 10, d() * 100, ri(12, 49) * 10]);
+      quotientS = pick([d(), d() * 10, d() * 100, two()]);
+      var dividendTry = answerS * quotientS;
+      if (dividendTry <= 99999 && stripZeros(dividendTry) % stripZeros(quotientS) === 0) break;
+    }
+    var dividend = answerS * quotientS;
+    da = stripZeros(dividend); db = stripZeros(quotientS);
+    zerosDiff = trailingZeros(dividend) - trailingZeros(quotientS);
+    return {
+      key: "miss-divs-" + dividend + "-" + quotientS,
+      category: "missing", left: dividend, right: null, op: "÷",
+      answer: answerS, result: quotientS,
+      hints: [
+        "חשבי הפוך: חלקי את המספר הגדול בתוצאה.",
+        fmt(dividend) + " ÷ " + fmt(quotientS) + " — חלקי קודם בלי האפסים: " + fmt(da) + " ÷ " + db + " = " + (da / db),
+        zerosDiff > 0 ? "עכשיו הוסיפי " + zerosWord(zerosDiff) + " לתוצאה." : "האפסים מצטמצמים — זו התוצאה."
+      ]
+    };
+  }
+
+  var known = 30, missing = 24;
+  for (tries = 0; tries < 100; tries += 1) {
+    var pairs = [
+      [d() * 10, d()],
+      [d() * 10, d() * 10],
+      [d() * 100, d()],
+      [d() * 10, d() * 100],
+      [d() * 100, d() * 10],
+      [two(), d() * 10],
+      [d() * 10, two()],
+      [ri(12, 49) * 10, d()]
+    ];
+    if (level >= 2) {
+      pairs.push(
+        [d() * 1000, d()],
+        [two(), d() * 100],
+        [d() * 100, two()],
+        [ri(12, 49) * 10, d() * 10]
+      );
+    }
+    var pair = pick(pairs);
+    known = pair[0]; missing = pair[1];
+    if (stripZeros(known * missing) % stripZeros(known) === 0) break;
+  }
+  var product = known * missing;
+  var missingOnLeft = Math.random() < 0.5;
+  da = stripZeros(product); db = stripZeros(known);
+  zerosDiff = trailingZeros(product) - trailingZeros(known);
+  return {
+    key: "miss-fac-" + known + "-" + missing + "-" + (missingOnLeft ? "L" : "R"),
+    category: "missing",
+    left: missingOnLeft ? null : known,
+    right: missingOnLeft ? known : null,
+    op: "×", answer: missing, result: product,
+    hints: [
+      "חשבי הפוך: חלקי את התוצאה במספר הידוע.",
+      fmt(product) + " ÷ " + fmt(known) + " — חלקי קודם בלי האפסים: " + fmt(da) + " ÷ " + db + " = " + (da / db),
+      zerosDiff > 0 ? "עכשיו הוסיפי " + zerosWord(zerosDiff) + " לתוצאה." : "האפסים מצטמצמים — זו התוצאה."
+    ]
+  };
+}
+
+function carriesOf(a, b) {
+  var digits = String(a).length;
+  var carries = [0];
+  var carry = 0;
+  for (var p = 0; p < digits; p += 1) {
+    var digit = Math.floor(a / Math.pow(10, p)) % 10;
+    carry = Math.floor((digit * b + carry) / 10);
+    carries.push(carry);
+  }
+  return carries;
+}
+
+function genVertical(category) {
+  var a = 0, b = 0;
+  var wantCarry = Math.random() < 0.75;
+  for (var tries = 0; tries < 300; tries += 1) {
+    b = ri(2, 9);
+    var pattern = Math.random();
+    if (category === "vert2") {
+      if (pattern < 0.12) a = d() * 10;
+      else if (pattern < 0.24) a = ri(12, 19);
+      else a = ri(21, 99);
+    } else {
+      if (pattern < 0.25) a = d() * 100 + ri(2, 9);
+      else if (pattern < 0.45) a = ri(11, 98) * 10;
+      else if (pattern < 0.52) a = d() * 100;
+      else a = ri(112, 999);
+      if (a % 100 === 0 && pattern >= 0.52) continue;
+    }
+    var carries = carriesOf(a, b);
+    var aLen = String(a).length;
+    var hasCarry = carries.some(function (c, p) { return p >= 1 && p < aLen && c > 0; });
+    if (hasCarry === wantCarry) break;
+  }
+  var placeNames = ["היחידות", "העשרות", "המאות"];
+  var hints = [];
+  var carry = 0;
+  var digits = String(a).length;
+  for (var p = 0; p < digits; p += 1) {
+    var digit = Math.floor(a / Math.pow(10, p)) % 10;
+    var total = digit * b + carry;
+    var nextCarry = Math.floor(total / 10);
+    var hint = (p === 0 ? "קודם" : "אחר כך") + " כופלים את " + (placeNames[p] || "") +
+      ": " + digit + " × " + b + " = " + (digit * b);
+    if (carry > 0) hint += ", ועוד השארי " + carry + " = " + total;
+    if (p < digits - 1) {
+      hint += nextCarry > 0
+        ? ". כותבים " + (total % 10) + " למטה ו־" + nextCarry + " בשארי למעלה."
+        : ". כותבים " + total + " למטה.";
+    } else {
+      hint += ". כותבים " + total + " בסוף התשובה.";
+    }
+    hints.push(hint);
+    carry = nextCarry;
+  }
+  return {
+    key: category + "-" + a + "-" + b,
+    category: category, left: a, right: b, op: "×",
+    answer: a * b, result: a * b, hints: hints
+  };
+}
+
+function generate(mode, level, seen, recentCategories) {
+  var last = null;
+  for (var tries = 0; tries < 120; tries += 1) {
+    var category;
+    if (mode === "mixed") {
+      var lastTwo = recentCategories.slice(-2);
+      var pool = (lastTwo.length === 2 && lastTwo[0] === lastTwo[1])
+        ? ALL_CATEGORIES.filter(function (c) { return c !== lastTwo[0]; })
+        : ALL_CATEGORIES;
+      category = pick(pool);
+    } else {
+      category = mode;
+    }
+    var ex =
+      category === "mulRound" ? genMulRound(level) :
+      category === "divRound" ? genDivRound(level) :
+      category === "missing" ? genMissing(level) :
+      genVertical(category);
+    last = ex;
+    if (!seen.has(ex.key)) return ex;
+  }
+  return last || genVertical("vert3");
+}
+/* ---------- progress storage (on this device only) ---------- */
+var store = {
+  get: function (k) {
+    try { return window.localStorage.getItem(k); } catch (e) { return null; }
+  },
+  set: function (k, v) {
+    try { window.localStorage.setItem(k, v); } catch (e) { /* private mode etc. */ }
+  }
+};
+function loadProgress() {
+  try {
+    var raw = store.get("bowling-math-progress");
+    if (raw) {
+      var p = JSON.parse(raw);
+      return { solved: p.solved | 0, stars: p.stars | 0 };
+    }
+  } catch (e) { /* fall through */ }
+  return { solved: 0, stars: 0 };
+}
+function saveProgress() {
+  store.set("bowling-math-progress", JSON.stringify({ solved: state.solved, stars: state.totalStars }));
+}
+
+/* ---------- sound (gentle WebAudio tones) ---------- */
+var audioCtx = null;
+function playTones(notes) {
+  if (state.muted) return;
+  try {
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    notes.forEach(function (note, i) {
+      var freq = note[0], delay = note[1];
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      osc.type = (i === 0 && freq < 150) ? "triangle" : "sine";
+      osc.frequency.value = freq;
+      var start = audioCtx.currentTime + delay;
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(0.16, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.32);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(start);
+      osc.stop(start + 0.36);
+    });
+  } catch (e) { /* sound is a bonus; never break the game for it */ }
+}
+
+/* ---------- bowling scene ---------- */
+var PIN_POS = [
+  { x: 0, y: 56, s: 1 },
+  { x: -17, y: 41, s: 0.92 },
+  { x: 17, y: 41, s: 0.92 },
+  { x: -34, y: 27, s: 0.84 },
+  { x: 0, y: 27, s: 0.84 },
+  { x: 34, y: 27, s: 0.84 },
+  { x: -51, y: 14, s: 0.76 },
+  { x: -17, y: 14, s: 0.76 },
+  { x: 17, y: 14, s: 0.76 },
+  { x: 51, y: 14, s: 0.76 }
+];
+var PIN_SVG =
+  '<svg viewBox="0 0 24 40" aria-hidden="true">' +
+  '<path d="M12 2c3 0 5 2.5 5 6 0 2-1 3.5-1 5.5 0 3 4 6 4 12 0 7-3.5 12-8 12S4 32.5 4 25.5c0-6 4-9 4-12 0-2-1-3.5-1-5.5 0-3.5 2-6 5-6z" fill="#ffffff" stroke="#c9c2ee" stroke-width="1"/>' +
+  '<path d="M7.6 12.5h8.8M7.2 16.5h9.6" stroke="#ff6b6b" stroke-width="2.6" stroke-linecap="round"/>' +
+  "</svg>";
+
+var sceneEl = document.getElementById("scene");
+var pinEls = [];
+var ballEl = null;
+
+function buildScene() {
+  sceneEl.innerHTML = "";
+  var lane = document.createElement("div");
+  lane.className = "lane";
+  sceneEl.appendChild(lane);
+  pinEls = PIN_POS.map(function (pos, i) {
+    var pin = document.createElement("div");
+    pin.className = "pin";
+    pin.style.zIndex = String(10 - Math.round(pos.y / 10));
+    pin.style.transitionDelay = (i * 45) + "ms";
+    var inner = document.createElement("div");
+    inner.innerHTML = PIN_SVG;
+    pin.appendChild(inner);
+    sceneEl.appendChild(pin);
+    return pin;
+  });
+  ballEl = document.createElement("div");
+  ballEl.className = "ball";
+  ballEl.innerHTML = "<i></i><i></i><i></i>";
+  sceneEl.appendChild(ballEl);
+  renderScene(false);
+}
+
+function renderScene(animateConfetti) {
+  PIN_POS.forEach(function (pos, i) {
+    var fallen = i < state.pinsFallen;
+    pinEls[i].style.transform =
+      "translate(calc(-50% + " + pos.x + "px), " + pos.y + "px) scale(" + pos.s + ")" +
+      (fallen ? " rotate(" + (i % 2 === 0 ? 78 : -78) + "deg) translateY(6px)" : "");
+    var inner = pinEls[i].firstChild;
+    if (state.wobble && !fallen) {
+      inner.classList.remove("anim-wobble");
+      void inner.offsetWidth;
+      inner.classList.add("anim-wobble");
+    }
+  });
+  ballEl.style.transform =
+    state.ball === "roll" ? "translate(-50%, -78px) scale(0.52) rotate(340deg)" :
+    state.ball === "gutter" ? "translate(calc(-50% - 104px), -70px) scale(0.52) rotate(-260deg)" :
+    "translate(-50%, 0) scale(1) rotate(0deg)";
+  if (animateConfetti) {
+    var colors = ["#ffc93c", "#ff6b6b", "#12b5a5", "#7c6ff0", "#ff9f43"];
+    for (var i = 0; i < 42; i += 1) {
+      var piece = document.createElement("span");
+      piece.className = "confetti-piece";
+      piece.style.left = (Math.random() * 100) + "%";
+      piece.style.background = colors[i % colors.length];
+      piece.style.animationDelay = (Math.random() * 0.35) + "s";
+      piece.style.borderRadius = Math.random() < 0.4 ? "50%" : "2px";
+      sceneEl.appendChild(piece);
+      (function (el) { window.setTimeout(function () { el.remove(); }, 2200); })(piece);
+    }
+  }
+}
+
+/* ---------- game state ---------- */
+var PRAISE_STRIKE = ["סטרייק! כל הפינים נפלו! 🎳", "וואו, סטרייק מושלם! 🌟", "בול! בלי אף טעות! 🎯"];
+var PRAISE_SPARE = ["כל הכבוד! הפינים נפלו! 🎳", "יופי של עבודה! ⭐", "הצלחת! ממשיכים קדימה! 💪"];
+var ENCOURAGE = [
+  "כמעט! בדקי שוב את הספרות המסומנות 💪",
+  "קרוב מאוד! נסי שוב, את יכולה 🌈",
+  "לא נורא, טעויות הן חלק מהלמידה. בדקי את המסומנות באדום 🔍"
+];
+
+var saved = loadProgress();
+var firstExercise = genVertical("vert3");
+var state = {
+  solved: saved.solved,
+  totalStars: saved.stars,
+  mode: "mixed",
+  exercise: firstExercise,
+  cells: Array(String(firstExercise.answer).length).fill(""),
+  carryCells: ["", "", "", ""],
+  selected: { kind: "ans", place: 0 },
+  wrongPlaces: [],
+  mistakes: 0,
+  hintsShown: 0,
+  phase: "playing", // playing | rolling | done | summary
+  marathon: null,
+  message: "התחילי מהיחידות (מימין) ועבדי שמאלה 🎳",
+  streak: 0,
+  ball: "idle",
+  pinsFallen: 0,
+  wobble: false,
+  earnedStars: 0,
+  muted: store.get("math-muted") === "1",
+  confirmReset: false,
+  seen: new Set([firstExercise.key]),
+  recentCategories: [firstExercise.category]
+};
+function level() { return Math.floor(state.solved / 10) + 1; }
+function isVertical() { return state.exercise.category === "vert2" || state.exercise.category === "vert3"; }
+function answerLen() { return String(state.exercise.answer).length; }
+
+function startExercise(nextMode) {
+  if (state.seen.size > 400) state.seen.clear();
+  var ex = generate(nextMode, level(), state.seen, state.recentCategories);
+  state.seen.add(ex.key);
+  state.recentCategories = state.recentCategories.slice(-4).concat([ex.category]);
+  state.exercise = ex;
+  state.cells = Array(String(ex.answer).length).fill("");
+  state.carryCells = ["", "", "", ""];
+  var vert = ex.category === "vert2" || ex.category === "vert3";
+  state.selected = { kind: "ans", place: vert ? 0 : String(ex.answer).length - 1 };
+  state.wrongPlaces = [];
+  state.mistakes = 0;
+  state.hintsShown = 0;
+  state.phase = "playing";
+  state.ball = "idle";
+  state.pinsFallen = 0;
+  state.wobble = false;
+  state.earnedStars = 0;
+  state.message = vert
+    ? "התחילי מהיחידות (מימין) ועבדי שמאלה 🎳"
+    : "מלאי את המשבצות ולחצי על בדיקה 🎳";
+  renderAll();
+  renderScene(false);
+}
+
+function startMarathon(total) {
+  state.mode = "mixed";
+  state.marathon = { total: total, done: 0, stars: 0, strikes: 0 };
+  startExercise("mixed");
+}
+function exitMarathon() {
+  state.marathon = null;
+  startExercise(state.mode);
+}
+function nextAfterDone() {
+  if (state.marathon && state.marathon.done >= state.marathon.total) {
+    state.phase = "summary";
+    renderAll();
+    renderScene(true);
+    playTones([[523, 0], [659, 0.12], [784, 0.24], [1047, 0.38], [1319, 0.55]]);
+    return;
+  }
+  startExercise(state.mode);
+}
+
+function pressDigit(digit) {
+  if (state.phase !== "playing") return;
+  playTones([[660, 0]]);
+  if (state.selected.kind === "carry") {
+    state.carryCells[state.selected.place] = digit;
+    state.selected = { kind: "ans", place: state.selected.place };
+  } else {
+    state.cells[state.selected.place] = digit;
+    state.wrongPlaces = state.wrongPlaces.filter(function (p) { return p !== state.selected.place; });
+    if (isVertical()) {
+      if (state.selected.place < answerLen() - 1) {
+        state.selected = { kind: "ans", place: state.selected.place + 1 };
+      }
+    } else if (state.selected.place > 0) {
+      state.selected = { kind: "ans", place: state.selected.place - 1 };
+    }
+  }
+  renderCard();
+}
+
+function pressDelete() {
+  if (state.phase !== "playing") return;
+  if (state.selected.kind === "carry") {
+    state.carryCells[state.selected.place] = "";
+  } else if (state.cells[state.selected.place]) {
+    state.cells[state.selected.place] = "";
+  } else {
+    var back = isVertical() ? state.selected.place - 1 : state.selected.place + 1;
+    if (back >= 0 && back < answerLen()) {
+      state.cells[back] = "";
+      state.selected = { kind: "ans", place: back };
+    }
+  }
+  renderCard();
+}
+
+function shakeCard() {
+  var card = document.getElementById("card");
+  card.classList.remove("anim-shake");
+  void card.offsetWidth;
+  card.classList.add("anim-shake");
+}
+
+function check() {
+  if (state.phase !== "playing") return;
+  var ex = state.exercise;
+  if (state.cells.some(function (c) { return c === ""; })) {
+    state.message = "עוד לא מילאת את כל המשבצות 🙂";
+    renderCard();
+    shakeCard();
+    return;
+  }
+  var wrong = [];
+  for (var p = 0; p < answerLen(); p += 1) {
+    var expected = String(Math.floor(ex.answer / Math.pow(10, p)) % 10);
+    if (state.cells[p] !== expected) wrong.push(p);
+  }
+  if (wrong.length > 0) {
+    state.mistakes += 1;
+    state.wrongPlaces = wrong;
+    state.ball = "gutter";
+    state.wobble = true;
+    playTones([[196, 0]]);
+    state.message =
+      state.mistakes >= 2 && state.hintsShown < ex.hints.length
+        ? "רוצה רמז? לחצי על כפתור הרמז למטה 💡"
+        : ENCOURAGE[(state.mistakes - 1) % ENCOURAGE.length];
+    renderCard();
+    shakeCard();
+    renderScene(false);
+    state.wobble = false;
+    window.setTimeout(function () {
+      if (state.ball === "gutter") {
+        state.ball = "idle";
+        renderScene(false);
+      }
+    }, 1100);
+    return;
+  }
+
+  /* correct! */
+  var stars = state.mistakes === 0 && state.hintsShown === 0 ? 3
+    : state.mistakes <= 1 && state.hintsShown <= 1 ? 2 : 1;
+  var strike = state.mistakes === 0;
+  var mistakesAtSolve = state.mistakes;
+  state.earnedStars = stars;
+  if (state.marathon) {
+    state.marathon.done = Math.min(state.marathon.done + 1, state.marathon.total);
+    state.marathon.stars += stars;
+    state.marathon.strikes += strike ? 1 : 0;
+  }
+  var solvedBefore = state.solved;
+  var levelBefore = level();
+  state.solved += 1;
+  state.totalStars += stars;
+  saveProgress();
+  state.phase = "rolling";
+  state.ball = "roll";
+  playTones([[110, 0.55]]);
+  var newStreak = strike ? state.streak + 1 : 0;
+  renderAll();
+  renderScene(false);
+  window.setTimeout(function () {
+    state.pinsFallen = strike ? 10 : mistakesAtSolve === 1 ? 8 : 6;
+    state.phase = "done";
+    state.streak = newStreak;
+    playTones(strike
+      ? [[523, 0], [659, 0.12], [784, 0.24], [1047, 0.38]]
+      : [[523, 0], [659, 0.12], [784, 0.24]]);
+    var msg = strike ? pick(PRAISE_STRIKE) : pick(PRAISE_SPARE);
+    if (newStreak >= 3) msg += " רצף של " + newStreak + " סטרייקים! 🔥";
+    if ((solvedBefore + 1) % 10 === 0) msg += " עלית לשלב " + (levelBefore + 1) + "! 🏆";
+    if (isVertical() && ex.left != null && ex.right != null) {
+      var expectedCarries = carriesOf(ex.left, ex.right);
+      var aDigits = String(ex.left).length;
+      var carryOff = state.carryCells.some(function (c, p) {
+        if (p < 1 || p >= aDigits) return false;
+        var exp = expectedCarries[p] || 0;
+        return exp > 0 ? c !== String(exp) : c !== "" && c !== "0";
+      });
+      if (carryOff) msg += " שימי לב לשארי במשבצות הקטנות למעלה 👀";
+    }
+    state.message = msg;
+    renderAll();
+    renderScene(strike);
+  }, 780);
+}
+
+/* ---------- rendering ---------- */
+function el(tag, className, text) {
+  var node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text != null) node.textContent = text;
+  return node;
+}
+
+function renderStats() {
+  var stats = document.getElementById("stats");
+  stats.innerHTML = "";
+  var stars = el("span", "pill", "⭐ " + state.totalStars);
+  stars.setAttribute("aria-label", "כוכבים: " + state.totalStars);
+  var streak = el("span", "pill", "🔥 " + state.streak);
+  streak.setAttribute("aria-label", "רצף סטרייקים: " + state.streak);
+  var solved = el("span", "pill", "🎳 " + state.solved);
+  solved.setAttribute("aria-label", "תרגילים שנפתרו: " + state.solved);
+  var lvl = el("span", "pill level", "שלב " + level());
+  var mute = el("button", "pill mute", state.muted ? "🔇" : "🔊");
+  mute.type = "button";
+  mute.setAttribute("aria-label", state.muted ? "הפעלת צלילים" : "השתקת צלילים");
+  mute.addEventListener("click", function () {
+    state.muted = !state.muted;
+    store.set("math-muted", state.muted ? "1" : "0");
+    renderStats();
+    if (!state.muted) playTones([[660, 0]]);
+  });
+  stats.append(stars, streak, solved, lvl, mute);
+  document.getElementById("levelbar-fill").style.width = ((state.solved % 10) * 10) + "%";
+}
+
+function renderCats() {
+  var cats = document.getElementById("cats");
+  cats.innerHTML = "";
+  CATEGORIES.forEach(function (cat) {
+    var btn = el("button", "", cat.label);
+    btn.type = "button";
+    btn.setAttribute("aria-pressed", state.mode === cat.id ? "true" : "false");
+    btn.addEventListener("click", function () {
+      state.mode = cat.id;
+      state.marathon = null;
+      startExercise(cat.id);
+    });
+    cats.appendChild(btn);
+  });
+}
+
+function renderMarathon() {
+  var area = document.getElementById("marathon-area");
+  area.innerHTML = "";
+  if (state.marathon) {
+    var m = state.marathon;
+    var box = el("div", "marathon-box");
+    var top = el("div", "top");
+    top.appendChild(el("span", "count", "🏁 מרתון: " + m.done + "/" + m.total));
+    top.appendChild(el("span", "sub", "⭐ " + m.stars + " · 🔥 " + m.strikes));
+    var exit = el("button", "exit", "יציאה מהמרתון");
+    exit.type = "button";
+    exit.addEventListener("click", exitMarathon);
+    top.appendChild(exit);
+    var bar = el("div", "marathon-bar");
+    bar.setAttribute("aria-hidden", "true");
+    var fill = el("div");
+    fill.style.width = ((m.done / m.total) * 100) + "%";
+    bar.appendChild(fill);
+    box.append(top, bar);
+    area.appendChild(box);
+  } else {
+    var row = el("div", "marathon-row");
+    row.setAttribute("role", "group");
+    row.setAttribute("aria-label", "מצב מרתון");
+    row.appendChild(el("span", "lbl", "🏁 מרתון:"));
+    [10, 20, 30].forEach(function (total) {
+      var btn = el("button", "", total + " תרגילים");
+      btn.type = "button";
+      btn.setAttribute("aria-label", "מרתון של " + total + " תרגילים ברצף");
+      btn.addEventListener("click", function () { startMarathon(total); });
+      row.appendChild(btn);
+    });
+    area.appendChild(row);
+  }
+}
+
+function answerCell(place) {
+  var isSel = state.selected.kind === "ans" && state.selected.place === place && state.phase === "playing";
+  var isWrong = state.wrongPlaces.indexOf(place) !== -1;
+  var done = state.phase === "done" || state.phase === "rolling";
+  var btn = el("button", "cell" + (isWrong ? " wrong" : done ? " done" : isSel ? " sel" : ""));
+  btn.type = "button";
+  btn.setAttribute("aria-label", "ספרת תשובה " + (place + 1));
+  var span = el("span", state.cells[place] ? "anim-digit" : "", state.cells[place] || "");
+  btn.appendChild(span);
+  btn.addEventListener("click", function () {
+    if (state.phase === "playing") {
+      state.selected = { kind: "ans", place: place };
+      renderCard();
+    }
+  });
+  return btn;
+}
+
+function carryCell(place) {
+  var isSel = state.selected.kind === "carry" && state.selected.place === place && state.phase === "playing";
+  var btn = el("button", "carry-cell" + (isSel ? " sel" : ""), state.carryCells[place] || "");
+  btn.type = "button";
+  btn.setAttribute("aria-label", "משבצת שארי " + place);
+  btn.addEventListener("click", function () {
+    if (state.phase === "playing") {
+      state.selected = { kind: "carry", place: place };
+      renderCard();
+    }
+  });
+  return btn;
+}
+
+function answerBoxes() {
+  var wrap = el("span", "boxes");
+  wrap.dir = "ltr";
+  for (var i = 0; i < answerLen(); i += 1) wrap.appendChild(answerCell(answerLen() - 1 - i));
+  return wrap;
+}
+
+function verticalBoard() {
+  var ex = state.exercise;
+  var a = ex.left || 0, b = ex.right || 0;
+  var aDigits = String(a).length;
+  var places = [];
+  for (var i = 0; i < answerLen(); i += 1) places.push(answerLen() - 1 - i);
+  var board = el("div", "vboard");
+  board.dir = "ltr";
+  board.style.width = ((answerLen() + 1) * 48) + "px";
+
+  var carryRow = el("div", "vrow carry-row");
+  carryRow.appendChild(el("div", "vcol"));
+  places.forEach(function (p) {
+    var col = el("div", "vcol");
+    if (p >= 1 && p < aDigits) col.appendChild(carryCell(p));
+    carryRow.appendChild(col);
+  });
+  board.appendChild(carryRow);
+
+  var aRow = el("div", "vrow");
+  aRow.appendChild(el("div", "vdigit"));
+  places.forEach(function (p) {
+    aRow.appendChild(el("div", "vdigit",
+      p < aDigits ? String(Math.floor(a / Math.pow(10, p)) % 10) : ""));
+  });
+  board.appendChild(aRow);
+
+  var bRow = el("div", "vrow");
+  bRow.appendChild(el("div", "vmul", "×"));
+  places.forEach(function (p) {
+    bRow.appendChild(el("div", "vdigit", p === 0 ? String(b) : ""));
+  });
+  board.appendChild(bRow);
+
+  board.appendChild(el("div", "vline"));
+
+  var ansRow = el("div", "vrow");
+  ansRow.appendChild(el("div", "vcol"));
+  places.forEach(function (p) {
+    var col = el("div", "vcol");
+    col.appendChild(answerCell(p));
+    ansRow.appendChild(col);
+  });
+  board.appendChild(ansRow);
+  return board;
+}
+
+function horizontalBoard() {
+  var ex = state.exercise;
+  var board = el("div", "hboard");
+  board.dir = "ltr";
+  function num(n) { return el("span", "num", fmt(n)); }
+  function op() { return el("span", "op", ex.op); }
+  function eq() { return el("span", "eq", "="); }
+  if (ex.category === "missing") {
+    board.append(
+      ex.left == null ? answerBoxes() : num(ex.left),
+      op(),
+      ex.right == null ? answerBoxes() : num(ex.right),
+      eq(),
+      num(ex.result)
+    );
+  } else {
+    board.append(num(ex.left || 0), op(), num(ex.right || 0), eq(), answerBoxes());
+  }
+  return board;
+}
+
+function renderCard() {
+  var card = document.getElementById("card");
+  card.setAttribute("aria-label", TITLES[state.exercise.category]);
+  card.innerHTML = "";
+
+  if (state.phase === "summary" && state.marathon) {
+    var m = state.marathon;
+    var sum = el("div", "summary anim-pop");
+    var trophy = el("div", "trophy", "🏆");
+    trophy.setAttribute("aria-hidden", "true");
+    sum.appendChild(trophy);
+    sum.appendChild(el("h1", "", "סיימת מרתון של " + m.total + " תרגילים!"));
+    sum.appendChild(el("p", "", "⭐ " + m.stars + " כוכבים מתוך " + (m.total * 3)));
+    sum.appendChild(el("p", "", "🎳 " + m.strikes + " סטרייקים מתוך " + m.total));
+    sum.appendChild(el("p", "enc",
+      m.strikes === m.total ? "מושלם! אף טעות אחת! 🌟" :
+      m.strikes >= m.total / 2 ? "עבודה מעולה! את מוכנה למבדקון 💪" :
+      "כל הכבוד על ההתמדה! עוד מרתון אחד ותהיי אלופה 🌈"));
+    card.appendChild(sum);
+    return;
+  }
+
+  card.appendChild(el("h1", "", TITLES[state.exercise.category]));
+  if (isVertical()) {
+    card.appendChild(verticalBoard());
+    card.appendChild(el("p", "carry-note", "המשבצות הקטנות למעלה הן לשארי (הנשיאה) 👆"));
+  } else {
+    card.appendChild(horizontalBoard());
+  }
+
+  if (state.phase === "done") {
+    var earned = el("div", "earned anim-pop");
+    earned.setAttribute("aria-label", "הרווחת " + state.earnedStars + " כוכבים");
+    earned.appendChild(document.createTextNode("⭐".repeat(state.earnedStars)));
+    earned.appendChild(el("span", "dim-stars", "⭐".repeat(3 - state.earnedStars)));
+    card.appendChild(earned);
+  }
+
+  var msg = el("p", "message", state.message);
+  msg.setAttribute("role", "status");
+  card.appendChild(msg);
+
+  if (state.hintsShown > 0) {
+    var hints = el("div", "hints");
+    state.exercise.hints.slice(0, state.hintsShown).forEach(function (hint) {
+      hints.appendChild(el("p", "", "💡 " + hint));
+    });
+    card.appendChild(hints);
+  }
+}
+
+function renderKeypad() {
+  var keypad = document.getElementById("keypad");
+  keypad.innerHTML = "";
+  [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].forEach(function (digit) {
+    var btn = el("button", "", String(digit));
+    btn.type = "button";
+    btn.setAttribute("aria-label", "ספרה " + digit);
+    btn.disabled = state.phase !== "playing";
+    btn.addEventListener("click", function () { pressDigit(String(digit)); });
+    keypad.appendChild(btn);
+  });
+}
+
+function renderActions() {
+  var actions = document.getElementById("actions");
+  actions.innerHTML = "";
+  var main;
+  if (state.phase === "summary" && state.marathon) {
+    main = el("button", "btn-next anim-bounce-soft", "עוד מרתון 🏁");
+    main.addEventListener("click", function () { startMarathon(state.marathon.total); });
+  } else if (state.phase === "done") {
+    main = el("button", "btn-next anim-bounce-soft",
+      state.marathon && state.marathon.done >= state.marathon.total
+        ? "לסיכום המרתון 🏆" : "התרגיל הבא 🎳");
+    main.addEventListener("click", nextAfterDone);
+  } else {
+    main = el("button", "btn-check", "בדיקה ✓");
+    main.disabled = state.phase === "rolling";
+    main.addEventListener("click", check);
+  }
+  main.type = "button";
+  var hint = el("button", "btn-hint", "💡 רמז");
+  hint.type = "button";
+  hint.setAttribute("aria-label", "רמז");
+  hint.disabled = state.phase !== "playing" || state.hintsShown >= state.exercise.hints.length;
+  hint.addEventListener("click", function () {
+    if (state.hintsShown < state.exercise.hints.length) {
+      state.hintsShown += 1;
+      renderCard();
+      renderActions();
+    }
+  });
+  var del = el("button", "btn-del", "⌫ מחיקה");
+  del.type = "button";
+  del.setAttribute("aria-label", "מחיקת ספרה");
+  del.disabled = state.phase !== "playing";
+  del.addEventListener("click", pressDelete);
+  actions.append(main, hint, del);
+}
+
+function renderFooter() {
+  var footer = document.getElementById("footer");
+  footer.innerHTML = "";
+  if (state.phase === "summary") {
+    var back = el("button", "link", "חזרה לתרגול רגיל");
+    back.type = "button";
+    back.addEventListener("click", exitMarathon);
+    footer.appendChild(back);
+  } else {
+    var another = el("button", "link", "תרגיל אחר 🔀");
+    another.type = "button";
+    another.disabled = state.phase !== "playing";
+    another.addEventListener("click", function () { startExercise(state.mode); });
+    footer.appendChild(another);
+  }
+  if (state.confirmReset) {
+    var confirm = el("span", "confirm");
+    confirm.appendChild(document.createTextNode("לאפס את כל ההתקדמות?"));
+    var yes = el("button", "yes", "כן, איפוס");
+    yes.type = "button";
+    yes.addEventListener("click", function () {
+      state.solved = 0;
+      state.totalStars = 0;
+      state.streak = 0;
+      state.confirmReset = false;
+      saveProgress();
+      renderAll();
+    });
+    var no = el("button", "no", "ביטול");
+    no.type = "button";
+    no.addEventListener("click", function () {
+      state.confirmReset = false;
+      renderFooter();
+    });
+    confirm.append(yes, no);
+    footer.appendChild(confirm);
+  } else {
+    var reset = el("button", "reset", "איפוס התקדמות");
+    reset.type = "button";
+    reset.addEventListener("click", function () {
+      state.confirmReset = true;
+      renderFooter();
+    });
+    footer.appendChild(reset);
+  }
+}
+
+function renderAll() {
+  renderStats();
+  renderCats();
+  renderMarathon();
+  renderCard();
+  renderKeypad();
+  renderActions();
+  renderFooter();
+}
+
+/* ---------- download this game as one file (for WhatsApp) ---------- */
+document.getElementById("download").addEventListener("click", function () {
+  try {
+    var clone = document.documentElement.cloneNode(true);
+    clone.classList.remove("js-on");
+    var err = clone.querySelector("#error-note");
+    if (err) { err.classList.remove("show"); err.textContent = ""; }
+    var confetti = clone.querySelectorAll(".confetti-piece");
+    for (var i = 0; i < confetti.length; i += 1) confetti[i].remove();
+    var html = "<!doctype html>\n" + clone.outerHTML;
+    var blob = new Blob([html], { type: "text/html;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "משחק-באולינג-כפל-וחילוק.html";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  } catch (e) {
+    showError(e);
+  }
+});
+
+/* ---------- init ---------- */
+function showError(e) {
+  try {
+    var box = document.getElementById("error-note");
+    if (box) {
+      box.textContent = "אופס, משהו השתבש בטעינת המשחק 🙁 נסו לפתוח את הקובץ בדפדפן (Safari או Chrome) דרך כפתור השיתוף ⬆️";
+      box.classList.add("show");
+    }
+  } catch (ignore) { /* the static board and preview note remain visible */ }
+}
+try {
+  buildScene();
+  renderAll();
+  document.documentElement.classList.add("js-on");
+} catch (e) {
+  showError(e);
+}
+</script>
+</body>
+</html>
