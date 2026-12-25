@@ -401,6 +401,7 @@ function genMulRound(level) {
     );
   }
   var pair = pick(variants), left = pair[0], right = pair[1];
+  if (String(right).length > String(left).length) { var tmp = left; left = right; right = tmp; }
   var zeros = trailingZeros(left) + trailingZeros(right);
   var da = stripZeros(left), db = stripZeros(right);
   return {
