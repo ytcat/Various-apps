@@ -1250,8 +1250,9 @@ function verticalBoard() {
   opCol.textContent = ex.op;
   board.appendChild(bRow);
   board.appendChild(el("div", "vline"));
-  board.appendChild(digitRow(ex.result, ex.category !== "missing"));
   board.appendChild(workspace(cols, 48));
+  board.appendChild(el("div", "vline"));
+  board.appendChild(digitRow(ex.result, ex.category !== "missing"));
   return board;
 }
 
