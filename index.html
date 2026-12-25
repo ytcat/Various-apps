@@ -167,7 +167,7 @@
   .cell.sel { transform: scale(1.1); border-color: var(--sun); background: var(--cell-sel-bg); box-shadow: 0 0 0 3px var(--sun); }
   .cell.wrong { border-color: var(--coral); background: var(--cell-wrong-bg); color: var(--coral); }
   .cell.done { border-color: var(--teal); background: var(--cell-done-bg); color: var(--teal); }
-  .cell span { display: inline-block; }
+  .cell { text-align: center; } .carry-cell { text-align: center; }
   .carry-cell {
     width: 32px; height: 32px; border-radius: .5rem; border: 2px dashed var(--dim);
     background: var(--cell-bg); color: var(--dim);
@@ -1155,15 +1155,21 @@ function answerCell(place) {
   var isSel = state.selected.kind === "ans" && state.selected.place === place && state.phase === "playing";
   var isWrong = state.wrongPlaces.indexOf(place) !== -1;
   var done = state.phase === "done" || state.phase === "rolling";
-  var btn = el("button", "cell" + (isWrong ? " wrong" : done ? " done" : isSel ? " sel" : ""));
-  btn.type = "button";
+  var btn = el("input", "cell" + (isWrong ? " wrong" : done ? " done" : isSel ? " sel" : ""));
+  btn.type = "text";
+  btn.inputMode = "numeric";
+  btn.pattern = "[0-9]*";
+  btn.maxLength = 1;
+  btn.value = state.cells[place] || "";
   btn.setAttribute("aria-label", "ספרת תשובה " + (place + 1));
-  var span = el("span", state.cells[place] ? "anim-digit" : "", state.cells[place] || "");
-  btn.appendChild(span);
-  btn.addEventListener("click", function () {
-    if (state.phase === "playing") {
+  btn.addEventListener("focus", function () {
+    if (state.phase === "playing") state.selected = { kind: "ans", place: place };
+  });
+  btn.addEventListener("input", function () {
+    var digit = btn.value.replace(/[^0-9]/g, "").slice(-1);
+    if (digit) {
       state.selected = { kind: "ans", place: place };
-      renderCard();
+      pressDigit(digit);
     }
   });
   return btn;
@@ -1171,13 +1177,21 @@ function answerCell(place) {
 
 function carryCell(place) {
   var isSel = state.selected.kind === "carry" && state.selected.place === place && state.phase === "playing";
-  var btn = el("button", "carry-cell" + (isSel ? " sel" : ""), state.carryCells[place] || "");
-  btn.type = "button";
+  var btn = el("input", "carry-cell" + (isSel ? " sel" : ""));
+  btn.type = "text";
+  btn.inputMode = "numeric";
+  btn.pattern = "[0-9]*";
+  btn.maxLength = 1;
+  btn.value = state.carryCells[place] || "";
   btn.setAttribute("aria-label", "משבצת שארי " + place);
-  btn.addEventListener("click", function () {
-    if (state.phase === "playing") {
+  btn.addEventListener("focus", function () {
+    if (state.phase === "playing") state.selected = { kind: "carry", place: place };
+  });
+  btn.addEventListener("input", function () {
+    var digit = btn.value.replace(/[^0-9]/g, "").slice(-1);
+    if (digit) {
       state.selected = { kind: "carry", place: place };
-      renderCard();
+      pressDigit(digit);
     }
   });
   return btn;
