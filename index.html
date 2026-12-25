@@ -985,9 +985,15 @@ function check() {
   if (isVertical()) {
     var eqRow = state.scratchSigns.indexOf("=");
     if (eqRow === -1) {
-      state.message = "כתבי את התשובה הסופית בשורת עבודה ושימי לה סימן = בצד 🙂";
+      for (var rr = state.scratch.length - 1; rr >= 0; rr -= 1) {
+        if (state.scratch[rr].join("") !== "") { eqRow = rr; break; }
+      }
+    }
+    if (eqRow === -1) {
+      state.message = "כתבי את התשובה הסופית בשורת עבודה 🙂";
       renderCard(); shakeCard(); return;
     }
+    state.scratchSigns[eqRow] = "=";
     var rowDigits = state.scratch[eqRow].join("").replace(/^0+(?=\d)/, "");
     for (var fp = 0; fp < answerLen(); fp += 1) {
       state.cells[fp] = rowDigits.charAt(rowDigits.length - 1 - fp) || "";
@@ -1385,7 +1391,9 @@ function workspace(cols, colWidth) {
   state.scratch.forEach(function (row, r) {
     var line = el("div", "ws-row");
     line.style.width = (cols * colWidth) + "px";
-    var sign = el("button", "ws-sign", state.scratchSigns[r] || "±");
+    var lastFilled = -1;
+      for (var lr = state.scratch.length - 1; lr >= 0; lr -= 1) { if (state.scratch[lr].join("") !== "") { lastFilled = lr; break; } }
+      var sign = el("button", "ws-sign", state.scratchSigns[r] || (r === lastFilled ? "=" : "±"));
     sign.type = "button";
     sign.setAttribute("aria-label", "סימן בשורה " + (r + 1));
     sign.addEventListener("click", function () {
