@@ -1393,7 +1393,8 @@ function workspace(cols, colWidth) {
     line.style.width = (cols * colWidth) + "px";
     var lastFilled = -1;
       for (var lr = state.scratch.length - 1; lr >= 0; lr -= 1) { if (state.scratch[lr].join("") !== "") { lastFilled = lr; break; } }
-      var sign = el("button", "ws-sign", state.scratchSigns[r] || (r === lastFilled ? "=" : "±"));
+      var autoSign = r === lastFilled ? "=" : (r < lastFilled ? (state.exercise.op === "÷" ? "-" : "+") : "");
+      var sign = el("button", "ws-sign", state.scratchSigns[r] && state.scratchSigns[r] !== "=" ? state.scratchSigns[r] : autoSign);
     sign.type = "button";
     sign.setAttribute("aria-label", "סימן בשורה " + (r + 1));
     sign.addEventListener("click", function () {
