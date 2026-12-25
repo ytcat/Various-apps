@@ -208,6 +208,8 @@
   .ws-row .ws-sign { position: absolute; left: -52px; width: 50px; font-size: 15px; border: 2px dashed var(--border); border-radius: .5rem; }
   .ws-line { margin: 3px 0; }
   .ws-cell { width: 38px; height: 42px; text-align: center; border: 2px dashed var(--border); border-radius: .5rem; background: transparent; color: var(--text); font-size: 22px; font-weight: 800; cursor: pointer; padding: 0; }
+  .ws-cell.final-ok { color: #2ee6a8; border-color: #2ee6a8; }
+  .ws-cell.final-bad { color: #ff5252; border-color: #ff5252; }
   .ws-cell.sel { border: 3px solid #f5b301; background: rgba(245,179,1,.15); }
   .ws-sign { width: 32px; height: 42px; border: 0; background: transparent; color: var(--coral); font-size: 24px; font-weight: 800; cursor: pointer; padding: 0; }
   .ws-line { grid-column: 1 / -1; border-top: 3px solid var(--text); margin: 2px 0; }
@@ -954,6 +956,18 @@ function reportText() {
 function check() {
   if (state.phase !== "playing") return;
   var ex = state.exercise;
+  if (isVertical()) {
+    var eqRow = state.scratchSigns.indexOf("=");
+    if (eqRow === -1) {
+      state.message = "כתבי את התשובה הסופית בשורת עבודה ושימי לה סימן = בצד 🙂";
+      renderCard(); shakeCard(); return;
+    }
+    var rowDigits = state.scratch[eqRow].join("").replace(/^0+(?=\d)/, "");
+    for (var fp = 0; fp < answerLen(); fp += 1) {
+      state.cells[fp] = rowDigits.charAt(rowDigits.length - 1 - fp) || "";
+    }
+    state.finalRow = eqRow;
+  }
   if (state.cells.some(function (c) { return c === ""; })) {
     state.message = "עוד לא מילאת את כל המשבצות 🙂";
     renderCard();
@@ -1251,8 +1265,10 @@ function verticalBoard() {
   board.appendChild(bRow);
   board.appendChild(el("div", "vline"));
   board.appendChild(workspace(cols, 48));
-  board.appendChild(el("div", "vline"));
-  board.appendChild(digitRow(ex.result, ex.category !== "missing"));
+  if (!isVertical()) {
+    board.appendChild(el("div", "vline"));
+    board.appendChild(digitRow(ex.result, ex.category !== "missing"));
+  }
   return board;
 }
 
@@ -1355,7 +1371,10 @@ function workspace(cols, colWidth) {
     for (var c = 8 - cols; c < 8; c += 1) {
       (function (col) {
         var isSel = state.selected.kind === "scratch" && state.selected.row === r && state.selected.col === col;
-        var cell = el("input", "ws-cell" + (isSel ? " sel" : ""));
+        var isFinal = state.scratchSigns[r] === "=" && (state.phase === "done" || state.wrongPlaces.length > 0);
+        var placeFromRight = 7 - col;
+        var finalCls = isFinal ? (state.wrongPlaces.indexOf(placeFromRight) !== -1 ? " final-bad" : " final-ok") : "";
+        var cell = el("input", "ws-cell" + (isSel ? " sel" : "") + finalCls);
         cell.type = "text";
         cell.inputMode = "numeric";
         cell.pattern = "[0-9]*";
