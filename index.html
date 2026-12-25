@@ -1418,6 +1418,9 @@ function workspace(cols, colWidth) {
         cell.addEventListener("input", function () {
           var digit = cell.value.replace(/[^0-9]/g, "").slice(-1);
           if (digit) {
+            if (r > 0 && state.scratch[r - 1].join("") !== "" && (!state.scratchSigns[r - 1] || state.scratchSigns[r - 1] === "=")) {
+              state.scratchSigns[r - 1] = state.exercise.op === "÷" ? "-" : "+";
+            }
             state.selected = { kind: "scratch", row: r, col: col };
             pressDigit(digit);
           } else {
