@@ -1160,48 +1160,50 @@ function answerBoxes() {
 
 function verticalBoard() {
   var ex = state.exercise;
-  var a = ex.left || 0, b = ex.right || 0;
-  var aDigits = String(a).length;
+  var aDigits = ex.left == null ? answerLen() : String(ex.left).length;
+  var bDigits = ex.right == null ? answerLen() : String(ex.right).length;
+  var rDigits = ex.category === "missing" ? String(ex.result).length : answerLen();
+  var cols = Math.max(aDigits, bDigits, rDigits);
   var places = [];
-  for (var i = 0; i < answerLen(); i += 1) places.push(answerLen() - 1 - i);
+  for (var i = 0; i < cols; i += 1) places.push(cols - 1 - i);
   var board = el("div", "vboard");
   board.dir = "ltr";
-  board.style.width = ((answerLen() + 1) * 48) + "px";
+  board.style.width = ((cols + 1) * 48) + "px";
 
-  var carryRow = el("div", "vrow carry-row");
-  carryRow.appendChild(el("div", "vcol"));
-  places.forEach(function (p) {
-    var col = el("div", "vcol");
-    if (p >= 1 && p < aDigits) col.appendChild(carryCell(p));
-    carryRow.appendChild(col);
-  });
-  board.appendChild(carryRow);
+  if (isVertical()) {
+    var carryRow = el("div", "vrow carry-row");
+    carryRow.appendChild(el("div", "vcol"));
+    places.forEach(function (pl) {
+      var col = el("div", "vcol");
+      if (pl >= 1 && pl < aDigits) col.appendChild(carryCell(pl));
+      carryRow.appendChild(col);
+    });
+    board.appendChild(carryRow);
+  }
 
-  var aRow = el("div", "vrow");
-  aRow.appendChild(el("div", "vdigit"));
-  places.forEach(function (p) {
-    aRow.appendChild(el("div", "vdigit",
-      p < aDigits ? String(Math.floor(a / Math.pow(10, p)) % 10) : ""));
-  });
-  board.appendChild(aRow);
+  function digitRow(value, isAnswer) {
+    var row = el("div", "vrow");
+    row.appendChild(el("div", "vcol"));
+    var len = isAnswer ? answerLen() : String(value).length;
+    places.forEach(function (pl) {
+      var col = el("div", "vcol");
+      if (isAnswer) {
+        if (pl < len) col.appendChild(answerCell(pl));
+      } else if (pl < len) {
+        col.appendChild(el("div", "vdigit", String(Math.floor(value / Math.pow(10, pl)) % 10)));
+      }
+      row.appendChild(col);
+    });
+    return row;
+  }
 
-  var bRow = el("div", "vrow");
-  bRow.appendChild(el("div", "vmul", "×"));
-  places.forEach(function (p) {
-    bRow.appendChild(el("div", "vdigit", p === 0 ? String(b) : ""));
-  });
+  board.appendChild(digitRow(ex.left, ex.left == null));
+  var bRow = digitRow(ex.right, ex.right == null);
+  bRow.firstChild.className = "vmul";
+  bRow.firstChild.textContent = ex.op;
   board.appendChild(bRow);
-
   board.appendChild(el("div", "vline"));
-
-  var ansRow = el("div", "vrow");
-  ansRow.appendChild(el("div", "vcol"));
-  places.forEach(function (p) {
-    var col = el("div", "vcol");
-    col.appendChild(answerCell(p));
-    ansRow.appendChild(col);
-  });
-  board.appendChild(ansRow);
+  board.appendChild(digitRow(ex.result, ex.category !== "missing"));
   return board;
 }
 
@@ -1280,9 +1282,11 @@ function renderCard() {
   }
 
   card.appendChild(el("h1", "", TITLES[state.exercise.category]));
-  if (isVertical()) {
+  if (state.exercise.op === "×") {
     card.appendChild(verticalBoard());
-    card.appendChild(el("p", "carry-note", "המשבצות הקטנות למעלה הן לשארי (הנשיאה) 👆"));
+    if (isVertical()) {
+      card.appendChild(el("p", "carry-note", "המשבצות הקטנות למעלה הן לשארי (הנשיאה) 👆"));
+    }
   } else {
     card.appendChild(horizontalBoard());
   }
