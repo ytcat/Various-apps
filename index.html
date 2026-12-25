@@ -1327,7 +1327,7 @@ function workspace(cols, colWidth) {
   state.scratch.forEach(function (row, r) {
     var line = el("div", "ws-row");
     line.style.width = (cols * colWidth) + "px";
-    var sign = el("button", "ws-sign", state.scratchSigns[r] || "−+×");
+    var sign = el("button", "ws-sign", state.scratchSigns[r] || "סימן");
     sign.type = "button";
     sign.setAttribute("aria-label", "סימן בשורה " + (r + 1));
     sign.addEventListener("click", function () {
