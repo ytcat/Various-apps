@@ -1465,7 +1465,7 @@ function workspace(cols, colWidth) {
       })(c);
     }
     wrap.appendChild(line);
-    if (r === 0 || r === 2) {
+    if (r === rowsNeeded - 2) {
       var rule = el("div", "ws-line");
       rule.style.width = (cols * colWidth) + "px";
       wrap.appendChild(rule);
@@ -1535,8 +1535,6 @@ function renderCard() {
     }
   } else {
     card.appendChild(horizontalBoard());
-    var hb = card.lastChild;
-    hb.appendChild(workspace(Math.max(String(state.exercise.left || state.exercise.answer).length, answerLen()), 48));
   }
 
 
