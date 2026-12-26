@@ -466,7 +466,7 @@ function genDivRound(level) {
   for (var tries = 0; tries < 100; tries += 1) {
     var pair = pick(makeVariants());
     var dividendTry = pair[0] * pair[1];
-    if (dividendTry <= 24000 && pair[0] <= 3000 && pair[1] <= 4000 && stripZeros(dividendTry) % stripZeros(pair[0]) === 0) {
+    if (dividendTry <= 32000 && pair[0] <= 3000 && pair[1] <= 6000 && stripZeros(dividendTry) % stripZeros(pair[0]) === 0) {
       divisor = pair[0]; quotient = pair[1];
       break;
     }
@@ -520,7 +520,7 @@ function genMissing(level) {
       answerS = pick([d(), d() * 10, d() * 10, d() * 100, ri(12, 49) * 10]);
       quotientS = pick([d(), d() * 10, d() * 100, two()]);
       var dividendTry = answerS * quotientS;
-      if (dividendTry <= 24000 && stripZeros(dividendTry) % stripZeros(quotientS) === 0) break;
+      if (dividendTry <= 32000 && stripZeros(dividendTry) % stripZeros(quotientS) === 0) break;
     }
     var dividend = answerS * quotientS;
     da = stripZeros(dividend); db = stripZeros(quotientS);
