@@ -1217,7 +1217,7 @@ function answerCell(place) {
   var done = state.phase === "done" || state.phase === "rolling";
   var btn = el("input", "cell" + (isWrong ? " wrong" : done ? " done" : isSel ? " sel" : ""));
   btn.type = "text";
-  btn.inputMode = "numeric";
+  btn.inputMode = "numeric"; btn.enterKeyHint = "next";
   btn.pattern = "[0-9]*";
   btn.maxLength = 1;
   btn.value = state.cells[place] || "";
@@ -1239,7 +1239,7 @@ function carryCell(place) {
   var isSel = state.selected.kind === "carry" && state.selected.place === place && state.phase === "playing";
   var btn = el("input", "carry-cell" + (isSel ? " sel" : ""));
   btn.type = "text";
-  btn.inputMode = "numeric";
+  btn.inputMode = "numeric"; btn.enterKeyHint = "next";
   btn.pattern = "[0-9]*";
   btn.maxLength = 1;
   btn.value = state.carryCells[place] || "";
@@ -1426,7 +1426,7 @@ function workspace(cols, colWidth) {
         var finalCls = isFinal ? (state.wrongPlaces.indexOf(placeFromRight) !== -1 ? " final-bad" : " final-ok") : "";
         var cell = el("input", "ws-cell" + (isSel ? " sel" : "") + finalCls);
         cell.type = "text";
-        cell.inputMode = "numeric";
+        cell.inputMode = "numeric"; cell.enterKeyHint = "next";
         cell.pattern = "[0-9]*";
         cell.maxLength = 1;
         cell.value = row[col];
@@ -1703,6 +1703,7 @@ document.getElementById("download").addEventListener("click", function () {
 document.addEventListener("keydown", function (e) {
   if (/^[0-9]$/.test(e.key)) { pressDigit(e.key); }
   else if (e.key === "Backspace") { e.preventDefault(); pressDelete(); }
+  else if (e.key === "Enter") { e.preventDefault(); var row2 = state.selected.kind === "scratch" ? state.selected.row : 0; var nextRow2 = Math.min(row2 + 1, state.scratch.length - 1); state.selected = { kind: "scratch", row: nextRow2, col: state.exercise.op === "×" && nextRow2 > 0 ? 6 : 7 }; renderCard(); }
   else if (e.key === "Enter") {
     if (state.phase === "playing") check();
     else if (state.phase === "done") nextAfterDone();
