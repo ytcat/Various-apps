@@ -344,7 +344,7 @@
 "use strict";
 /* ---------- exercise generation ---------- */
 var CATEGORIES = [
-  { id: "mixed", label: "🎲 מעורב" },
+  { id: "longDiv", label: "חילוק ארוך" },
   { id: "mulRound", label: "כפל בעשרות" },
   { id: "divRound", label: "חילוק" },
   { id: "missing", label: "המספר החסר" },
@@ -354,6 +354,7 @@ var CATEGORIES = [
 var TITLES = {
   mulRound: "כפל בעשרות, מאות ואלפים שלמים",
   divRound: "חילוק בעשרות, מאות ואלפים שלמים",
+  longDiv: "חילוק ארוך — התשובה על הגג",
   missing: "מה המספר החסר?",
   vert2: "כפל במאונך — ספרה אחרי ספרה",
   vert3: "כפל במאונך עם שארי — לאט ובטוח"
@@ -488,6 +489,21 @@ function genDivRound(level) {
   };
 }
 
+function genLongDiv(level) {
+  var divisor = pick([ri(2,9), ri(2,9), ri(2,9)*10]);
+  var quotient = ri(12, level >= 2 ? 480 : 180);
+  var dividend = divisor * quotient;
+  return {
+    key: "longdiv-" + dividend + "-" + divisor,
+    category: "longDiv", left: dividend, right: divisor, op: "÷",
+    answer: quotient, result: quotient,
+    hints: [
+      "חלקי ספרה אחרי ספרה, משמאל לימין, וכתבי את המנה על הגג.",
+      "בכל שלב: כמה פעמים " + divisor + " נכנס? כפלי, חסרי, והורידי את הספרה הבאה.",
+      fmt(dividend) + " ÷ " + divisor + " = " + fmt(quotient)
+    ]
+  };
+}
 function genMissing(level) {
   var shape = pick(["factor", "factor", "dividend", "divisor"]);
   var tries, da, db, zeros, zerosDiff;
@@ -658,6 +674,7 @@ function generate(mode, level, seen, recentCategories) {
       category === "mulRound" ? genMulRound(level) :
       category === "divRound" ? genDivRound(level) :
       category === "missing" ? genMissing(level) :
+      category === "longDiv" ? genLongDiv(level) :
       genVertical(category);
     last = ex;
     if (!seen.has(ex.key)) return ex;
@@ -1410,6 +1427,7 @@ function workspace(cols, colWidth) {
   var rowsNeeded = 2;
   if (state.exercise.op === "×") rowsNeeded = String(state.exercise.right || "").length > 1 ? 3 : 1;
   if (state.exercise.category === "missing") rowsNeeded = 2;
+  if (state.exercise.category === "longDiv") rowsNeeded = 4;
   state.scratch.slice(0, rowsNeeded).forEach(function (row, r) {
     var line = el("div", "ws-row");
     line.style.width = (cols * colWidth) + "px";
@@ -1540,7 +1558,7 @@ function renderCard() {
       card.appendChild(el("p", "carry-note", "המשבצות הקטנות למעלה הן לשארי (הנשיאה) 👆"));
     }
   } else {
-    card.appendChild(horizontalBoard());
+    card.appendChild(state.exercise.category === "longDiv" ? divisionBoard() : horizontalBoard());
   }
 
 
