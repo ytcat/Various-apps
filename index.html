@@ -607,6 +607,17 @@ function carriesOf(a, b) {
   return carries;
 }
 
+function trickHint(a, b) {
+  if (b === 9) return "טריק ×9: כפלי קודם ב־10 (קל!), ואז הורידי את המספר פעם אחת. כמה זה " + a + " × 10? ומה נשאר כשמורידים " + a + "?";
+  if (b === 5) return "טריק ×5: כפלי ב־10 ואז חלקי ב־2. כמה זה " + a + " × 10? ומה החצי שלו?";
+  if (b === 4) return "טריק ×4: הכפילי פעמיים. כמה זה " + a + " + " + a + "? ועכשיו הכפילי את התוצאה שוב.";
+  if (b === 8) return "טריק ×8: הכפילי שלוש פעמים — ×2, ×2, ×2. התחילי: כמה זה " + a + " + " + a + "?";
+  if (b === 6) return "טריק ×6: זה ×5 ועוד פעם אחת. כמה זה " + a + " × 5? ועכשיו הוסיפי עוד " + a + ".";
+  if (b === 3) return "טריק ×3: הכפילי והוסיפי פעם אחת. כמה זה " + a + " + " + a + "? ועכשיו הוסיפי עוד " + a + ".";
+  if (b === 7) return "טריק ×7: פצלי ל־×5 + ×2. כמה זה " + a + " × 5? כמה זה " + a + " × 2? חברי את שניהם.";
+  if (b === 2) return "טריק ×2: פשוט הכפילי — " + a + " + " + a + ".";
+  return null;
+}
 function genVertical(category) {
   var a = 0, b = 0;
   var wantCarry = Math.random() < 0.75;
@@ -631,6 +642,8 @@ function genVertical(category) {
   }
   var placeNames = ["היחידות", "העשרות", "המאות"];
   var hints = [];
+  var trick = trickHint(a, b);
+  if (trick) hints.push(trick);
   var carry = 0;
   var digits = String(a).length;
   for (var p = 0; p < digits; p += 1) {
