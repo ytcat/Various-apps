@@ -672,8 +672,20 @@ function genVertical(category) {
   };
 }
 
+function factStats() {
+  try { return JSON.parse(store.get("tt-stats") || "{}"); } catch (e) { return {}; }
+}
 function genTimesTable() {
-  var a = ri(2, 9), b = ri(2, 9);
+  var stats = factStats();
+  var pool = [];
+  for (var x = 2; x <= 9; x += 1) for (var y = 2; y <= 9; y += 1) {
+    var st = stats[x + "x" + y] || { ok: 0, bad: 0 };
+    var weight = 1 + st.bad * 3 - Math.min(st.ok, 3);
+    if (weight < 1) weight = 1;
+    for (var w = 0; w < weight; w += 1) pool.push([x, y]);
+  }
+  var pair = pick(pool);
+  var a = pair[0], b = pair[1];
   var hints = [];
   var trick = trickHint(a, b);
   if (trick) hints.push(trick);
@@ -1018,6 +1030,13 @@ function herAnswer() {
   return out;
 }
 function recordResult(correct, stars) {
+  if (state.exercise.category === "timesTable") {
+    var stats = factStats();
+    var key = state.exercise.left + "x" + state.exercise.right;
+    stats[key] = stats[key] || { ok: 0, bad: 0 };
+    if (correct) stats[key].ok += 1; else stats[key].bad += 1;
+    store.set("tt-stats", JSON.stringify(stats));
+  }
   if (!state.marathon) return;
   state.marathon.records.push({
     title: TITLES[state.exercise.category],
@@ -1576,6 +1595,19 @@ function renderCard() {
   }
 
   card.appendChild(el("h1", "", TITLES[state.exercise.category]));
+  if (state.exercise.category === "timesTable") {
+    var stats2 = factStats();
+    var grid = el("div", "");
+    grid.style.cssText = "display:grid;grid-template-columns:repeat(8,1fr);gap:3px;direction:ltr;margin:.5rem 0";
+    for (var gy = 2; gy <= 9; gy += 1) for (var gx = 2; gx <= 9; gx += 1) {
+      var st2 = stats2[gx + "x" + gy] || { ok: 0, bad: 0 };
+      var cell2 = el("div", "", String(gx * gy));
+      cell2.style.cssText = "padding:4px 0;border-radius:6px;font-size:13px;text-align:center;background:" + (st2.ok >= 3 ? "#2ee6a8" : st2.bad > st2.ok ? "#ff5252" : st2.ok > 0 ? "#ffd54f" : "rgba(255,255,255,.12)") + ";color:#222";
+      grid.appendChild(cell2);
+    }
+    card.appendChild(grid);
+    card.appendChild(el("p", "carry-note", "ירוק = יודעת, צהוב = בדרך, אדום = לתרגל עוד. המשחק חוזר יותר על מה שקשה לה."));
+  }
   if (state.exercise.op === "×" && state.exercise.category !== "timesTable") {
     card.appendChild(verticalBoard());
     if (isVertical()) {
