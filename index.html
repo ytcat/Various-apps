@@ -349,7 +349,8 @@ var CATEGORIES = [
   { id: "divRound", label: "חילוק" },
   { id: "missing", label: "המספר החסר" },
   { id: "vert2", label: "מאונך דו־ספרתי" },
-  { id: "vert3", label: "מאונך תלת־ספרתי" }
+  { id: "vert3", label: "מאונך תלת־ספרתי" },
+  { id: "timesTable", label: "לוח הכפל" }
 ];
 var TITLES = {
   mulRound: "כפל בעשרות, מאות ואלפים שלמים",
@@ -357,7 +358,8 @@ var TITLES = {
   longDiv: "חילוק ארוך — התשובה על הגג",
   missing: "מה המספר החסר?",
   vert2: "כפל במאונך — ספרה אחרי ספרה",
-  vert3: "כפל במאונך עם שארי — לאט ובטוח"
+  vert3: "כפל במאונך עם שארי — לאט ובטוח",
+  timesTable: "לוח הכפל — עם הטריקים"
 };
 var ALL_CATEGORIES = ["mulRound", "divRound", "missing", "vert2", "vert3"];
 
@@ -670,6 +672,14 @@ function genVertical(category) {
   };
 }
 
+function genTimesTable() {
+  var a = ri(2, 9), b = ri(2, 9);
+  var hints = [];
+  var trick = trickHint(a, b);
+  if (trick) hints.push(trick);
+  hints.push(a + " × " + b + " — חשבי על " + b + " קבוצות של " + a + ".");
+  return { key: "tt-" + a + "-" + b, category: "timesTable", left: a, right: b, op: "×", answer: a * b, result: a * b, hints: hints };
+}
 function generate(mode, level, seen, recentCategories) {
   var last = null;
   for (var tries = 0; tries < 120; tries += 1) {
@@ -688,6 +698,7 @@ function generate(mode, level, seen, recentCategories) {
       category === "divRound" ? genDivRound(level) :
       category === "missing" ? genMissing(level) :
       category === "longDiv" ? genLongDiv(level) :
+      category === "timesTable" ? genTimesTable() :
       genVertical(category);
     last = ex;
     if (!seen.has(ex.key)) return ex;
@@ -1565,7 +1576,7 @@ function renderCard() {
   }
 
   card.appendChild(el("h1", "", TITLES[state.exercise.category]));
-  if (state.exercise.op === "×") {
+  if (state.exercise.op === "×" && state.exercise.category !== "timesTable") {
     card.appendChild(verticalBoard());
     if (isVertical()) {
       card.appendChild(el("p", "carry-note", "המשבצות הקטנות למעלה הן לשארי (הנשיאה) 👆"));
