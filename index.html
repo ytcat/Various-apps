@@ -1567,6 +1567,18 @@ function renderKeypad() {
     btn.addEventListener("click", function () { pressDigit(String(digit)); });
     keypad.appendChild(btn);
   });
+  var enter = el("button", "", "אישור ⏎");
+  enter.type = "button";
+  enter.style.gridColumn = "span 5";
+  enter.disabled = state.phase !== "playing";
+  enter.addEventListener("click", function () {
+    var row = state.selected.kind === "scratch" ? state.selected.row : 0;
+    var nextRow = Math.min(row + 1, state.scratch.length - 1);
+    var col = state.exercise.op === "×" && nextRow > 0 ? 6 : 7;
+    state.selected = { kind: "scratch", row: nextRow, col: col };
+    renderCard();
+  });
+  keypad.appendChild(enter);
 }
 
 function renderActions() {
