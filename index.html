@@ -1443,6 +1443,11 @@ function workspace(cols, colWidth) {
           }
         });
         cell.addEventListener("focus", function () {
+          if (r > 0 && state.exercise.op === "×" && col === 7 && state.scratch[r].join("") === "") {
+            state.selected = { kind: "scratch", row: r, col: 6 };
+            renderCard();
+            return;
+          }
           state.selected = { kind: "scratch", row: r, col: col };
         });
         cell.style.width = (colWidth - 6) + "px";
